@@ -12,8 +12,19 @@ import { makeGlowTexture, makeToonGradient, toonMaterial } from './textures';
 import { createGears, type GearsHandle } from './gears';
 import { createMinimap, type MinimapHandle } from './minimap';
 import { createAudio, type AudioHandle } from './audio';
+import { createCourse, type CourseEvent, type CourseHandle, type CourseStatus } from './course';
 import { createInput, type InputController } from './input';
 import { angleDelta, createCameraRig, createRover, damp, orbitOffset, type CameraRig, type RoverVisual } from './player';
+import { PROP_SPECS, propResetPose, type PropSpec } from './props';
+import { createStuckTracker, nearestSafeSpawn } from './recovery';
+import {
+  detectQuality,
+  loadQualityPreference,
+  qualitySettings,
+  saveQualityPreference,
+  type QualityLevel,
+  type QualitySettings,
+} from './quality';
 
 export interface WorldOptions {
   canvas: HTMLCanvasElement;
@@ -29,7 +40,30 @@ export interface WorldOptions {
   onThemeChange(night: boolean): void;
   onSoundChange(on: boolean): void;
   onMinimapChange(visible: boolean): void;
+  onQualityChange?(level: QualityLevel): void;
+  onStuck?(stuck: boolean): void;
+  onRespawn?(label: string): void;
+  onResetObjects?(): void;
+  onCourseEvent?(event: CourseEvent): void;
+  onEasterEgg?(message: string): void;
   onReady(): void;
+}
+
+export interface PropDebugState {
+  kind: string;
+  x: number;
+  y: number;
+  z: number;
+  enabled: boolean;
+}
+
+export interface PlayerDebugState {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  speed: number;
+  grounded: boolean;
 }
 
 export interface WorldHandle {
@@ -40,38 +74,22 @@ export interface WorldHandle {
   interact(): void;
   focusStation(slug: string): boolean;
   teleport(x: number, z: number, snapCamera?: boolean): void;
+  respawn(): void;
+  resetObjects(): void;
+  setQuality(level: QualityLevel): void;
+  quality(): QualityLevel;
+  /** Width in CSS px of a side panel covering the right edge (0 when closed). */
+  setPanelInset(px: number): void;
+  uiSound(open?: boolean): void;
   playerPosition(): { x: number; z: number; yaw: number };
+  playerState(): PlayerDebugState;
+  propStates(): PropDebugState[];
+  courseStatus(): CourseStatus;
+  gearStats(): { count: number; total: number };
+  resetGears(): void;
+  resetCourseBest(): void;
   dispose(): void;
 }
-
-/* ------------------------------------------------------------------ */
-/* Dynamic props (crates + barrels pushed by the rover)                */
-/* ------------------------------------------------------------------ */
-
-interface PropSpec {
-  x: number;
-  z: number;
-  kind: 'crate' | 'barrel';
-  color: number;
-  accent: number;
-}
-
-const PROPS: PropSpec[] = [
-  { x: 3.4, z: 2.8, kind: 'crate', color: 0xffd93d, accent: 0x1b2440 },
-  { x: -3.5, z: 3.3, kind: 'crate', color: 0x00e5ff, accent: 0x1b2440 },
-  { x: 4.5, z: -2.4, kind: 'barrel', color: 0xff6b6b, accent: 0xf4f1e8 },
-  { x: -4.9, z: -1.7, kind: 'crate', color: 0xf4f1e8, accent: 0xff6b6b },
-  { x: 6.6, z: 6.0, kind: 'barrel', color: 0x00e5ff, accent: 0x1b2440 },
-  { x: -6.3, z: 6.1, kind: 'crate', color: 0xff6b6b, accent: 0xf4f1e8 },
-  { x: 10.6, z: -4.6, kind: 'crate', color: 0xffd93d, accent: 0x1b2440 },
-  { x: -9.6, z: -6.2, kind: 'barrel', color: 0xf4f1e8, accent: 0x00e5ff },
-  { x: 12.4, z: 9.4, kind: 'crate', color: 0x00e5ff, accent: 0x1b2440 },
-  { x: -12.4, z: 2.4, kind: 'crate', color: 0xffd93d, accent: 0x1b2440 },
-  { x: 4.6, z: 12.4, kind: 'barrel', color: 0xff6b6b, accent: 0xf4f1e8 },
-  { x: -5.6, z: 13.2, kind: 'crate', color: 0xf4f1e8, accent: 0x1b2440 },
-  { x: 15.2, z: 3.4, kind: 'barrel', color: 0xffd93d, accent: 0x1b2440 },
-  { x: -13.2, z: 11.8, kind: 'crate', color: 0x00e5ff, accent: 0xf4f1e8 },
-];
 
 interface DynamicProp {
   spec: PropSpec;
@@ -91,6 +109,67 @@ function seeded(seed: number): () => number {
   };
 }
 
+function makePropMesh(spec: PropSpec, toon: THREE.Texture, black: THREE.Material): THREE.Group {
+  const g = new THREE.Group();
+  const mainMat = toonMaterial({ color: spec.color, gradientMap: toon });
+  const accentMat = toonMaterial({ color: spec.accent, gradientMap: toon });
+  if (spec.kind === 'crate') {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.76, 0.76), mainMat);
+    box.castShadow = true;
+    box.receiveShadow = true;
+    g.add(box);
+    for (const y of [-0.3, 0.3]) {
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.12, 0.8), black);
+      edge.position.y = y;
+      edge.castShadow = true;
+      g.add(edge);
+    }
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.18, 0.1), accentMat);
+    stripe.position.z = 0.36;
+    g.add(stripe);
+  } else if (spec.kind === 'barrel') {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.0, 12), mainMat);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    g.add(body);
+    for (const y of [-0.32, 0.32]) {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.1, 12), accentMat);
+      band.position.y = y;
+      band.castShadow = true;
+      g.add(band);
+    }
+  } else if (spec.kind === 'cone') {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.07, 0.52), accentMat);
+    base.position.y = -0.3;
+    base.castShadow = true;
+    g.add(base);
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.62, 10), mainMat);
+    cone.position.y = 0.02;
+    cone.castShadow = true;
+    g.add(cone);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.19, 0.14, 10), accentMat);
+    band.position.y = 0.02;
+    g.add(band);
+  } else {
+    // Small robot part: a chunky servo block with a glowing status cap.
+    const block = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.36, 0.46), mainMat);
+    block.castShadow = true;
+    block.receiveShadow = true;
+    g.add(block);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.16, 8), accentMat);
+    cap.position.y = 0.26;
+    cap.castShadow = true;
+    g.add(cap);
+    const eye = new THREE.Mesh(
+      new THREE.SphereGeometry(0.07, 8, 6),
+      new THREE.MeshBasicMaterial({ color: 0xffd93d, toneMapped: false }),
+    );
+    eye.position.set(0, 0.05, 0.24);
+    g.add(eye);
+  }
+  return g;
+}
+
 /* ------------------------------------------------------------------ */
 /* World bootstrap                                                     */
 /* ------------------------------------------------------------------ */
@@ -102,6 +181,16 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
 
   const isSmall = window.innerWidth < 760 || window.matchMedia('(pointer: coarse)').matches;
   const osReducedMotion = opts.reducedMotion;
+
+  let qualityLevel: QualityLevel = detectQuality({
+    stored: loadQualityPreference(),
+    isSmall,
+    coarsePointer: window.matchMedia('(pointer: coarse)').matches,
+    hardwareConcurrency: navigator.hardwareConcurrency,
+    deviceMemory: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+    reducedMotion: osReducedMotion,
+  });
+  let quality: QualitySettings = qualitySettings(qualityLevel);
 
   const report = async (pct: number, label: string) => {
     opts.onProgress(pct, label);
@@ -121,19 +210,22 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = quality.shadows;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  const pixelRatioCap = isSmall ? 1.5 : 2;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelRatioCap));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.maxPixelRatio));
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 420);
 
+  let panelInset = 0;
   const resize = () => {
     const w = Math.max(1, window.innerWidth);
     const h = Math.max(1, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.maxPixelRatio));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    if (panelInset > 0 && w > 760) camera.setViewOffset(w, h, panelInset / 2, 0, w, h);
+    else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   };
   resize();
@@ -144,10 +236,8 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
 
   /* ----------------------------- environment --------------------------- */
   const env = createEnvironment(scene, glowTex);
-  if (isSmall) {
-    env.sunLight.shadow.mapSize.set(1024, 1024);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  }
+  env.sunLight.shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
+  env.sunLight.castShadow = quality.shadows;
 
   await report(18, 'Raising the workshop island…');
 
@@ -159,8 +249,11 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
   const gears: GearsHandle = createGears(toon, glowTex);
   scene.add(gears.group);
 
+  const course: CourseHandle = createCourse();
+  scene.add(course.group);
+
   /* --------------------------- ambient particles ----------------------- */
-  const dustCount = osReducedMotion ? 40 : 150;
+  const dustCount = 150;
   const dustRand = seeded(4242);
   const dustPos = new Float32Array(dustCount * 3);
   const dustPhase = new Float32Array(dustCount);
@@ -176,6 +269,7 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
   }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  dustGeo.setDrawRange(0, quality.ambientParticles);
   const dustMat = new THREE.PointsMaterial({
     map: glowTex,
     color: 0x9fefff,
@@ -189,6 +283,58 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
   const dust = new THREE.Points(dustGeo, dustMat);
   dust.frustumCulled = false;
   scene.add(dust);
+
+  /* --------------------------- effect particles ------------------------ */
+  const FX_MAX = 96;
+  const fxPos = new Float32Array(FX_MAX * 3);
+  const fxCol = new Float32Array(FX_MAX * 3);
+  const fxBase = new Float32Array(FX_MAX * 3);
+  const fxVel = new Float32Array(FX_MAX * 3);
+  const fxLife = new Float32Array(FX_MAX);
+  const fxMaxLife = new Float32Array(FX_MAX);
+  for (let i = 0; i < FX_MAX; i++) fxPos[i * 3 + 1] = -50;
+  const fxGeo = new THREE.BufferGeometry();
+  fxGeo.setAttribute('position', new THREE.BufferAttribute(fxPos, 3));
+  fxGeo.setAttribute('color', new THREE.BufferAttribute(fxCol, 3));
+  const fxMat = new THREE.PointsMaterial({
+    map: glowTex,
+    size: 0.3,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 0.85,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexColors: true,
+  });
+  const fx = new THREE.Points(fxGeo, fxMat);
+  fx.frustumCulled = false;
+  scene.add(fx);
+  let fxCursor = 0;
+  const tmpColor = new THREE.Color();
+  const spawnFx = (x: number, y: number, z: number, count: number, color: number, spread = 1, up = 1) => {
+    if (osReducedMotion || quality.effectParticles <= 0) return;
+    const n = Math.min(count, Math.ceil(quality.effectParticles / 5) + 1);
+    tmpColor.setHex(color);
+    for (let i = 0; i < n; i++) {
+      const idx = fxCursor++ % FX_MAX;
+      const ang = Math.random() * Math.PI * 2;
+      const r = Math.random() * spread * 0.4;
+      fxPos[idx * 3] = x + Math.cos(ang) * r;
+      fxPos[idx * 3 + 1] = y + Math.random() * 0.18;
+      fxPos[idx * 3 + 2] = z + Math.sin(ang) * r;
+      fxVel[idx * 3] = Math.cos(ang) * spread * (0.6 + Math.random() * 1.1);
+      fxVel[idx * 3 + 1] = up * (0.4 + Math.random() * 1.2);
+      fxVel[idx * 3 + 2] = Math.sin(ang) * spread * (0.6 + Math.random() * 1.1);
+      fxLife[idx] = 0.32 + Math.random() * 0.4;
+      fxMaxLife[idx] = fxLife[idx];
+      fxBase[idx * 3] = tmpColor.r;
+      fxBase[idx * 3 + 1] = tmpColor.g;
+      fxBase[idx * 3 + 2] = tmpColor.b;
+      fxCol[idx * 3] = tmpColor.r;
+      fxCol[idx * 3 + 1] = tmpColor.g;
+      fxCol[idx * 3 + 2] = tmpColor.b;
+    }
+  };
 
   await report(48, 'Spinning up the physics engine…');
 
@@ -217,49 +363,16 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
     }
   }
 
-  // Dynamic crates and barrels
+  // Dynamic props: crates, barrels, traffic cones and robot parts
   const props: DynamicProp[] = [];
   {
-    const black = toonMaterial({color: 0x1b2440, gradientMap: toon});
-    const crateBodyGeo = new THREE.BoxGeometry(0.76, 0.76, 0.76);
-    const crateEdgeGeo = new THREE.BoxGeometry(0.8, 0.12, 0.8);
-    const barrelGeo = new THREE.CylinderGeometry(0.34, 0.34, 1.0, 12);
-    const bandGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.1, 12);
-    PROPS.forEach((spec, i) => {
-      const g = new THREE.Group();
-      const mainMat = toonMaterial({color: spec.color, gradientMap: toon});
-      const accentMat = toonMaterial({color: spec.accent, gradientMap: toon});
-      if (spec.kind === 'crate') {
-        const box = new THREE.Mesh(crateBodyGeo, mainMat);
-        box.castShadow = true;
-        box.receiveShadow = true;
-        g.add(box);
-        for (const y of [-0.3, 0.3]) {
-          const edge = new THREE.Mesh(crateEdgeGeo, black);
-          edge.position.y = y;
-          edge.castShadow = true;
-          g.add(edge);
-        }
-        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.18, 0.1), accentMat);
-        stripe.position.z = 0.36;
-        g.add(stripe);
-      } else {
-        const body = new THREE.Mesh(barrelGeo, mainMat);
-        body.castShadow = true;
-        body.receiveShadow = true;
-        g.add(body);
-        for (const y of [-0.32, 0.32]) {
-          const band = new THREE.Mesh(bandGeo, accentMat);
-          band.position.y = y;
-          band.castShadow = true;
-          g.add(band);
-        }
-      }
+    const black = toonMaterial({ color: 0x1b2440, gradientMap: toon });
+    PROP_SPECS.forEach((spec, i) => {
+      const g = makePropMesh(spec, toon, black);
       scene.add(g);
-
-      const y = spec.kind === 'crate' ? 0.44 : 0.56;
+      const pose = propResetPose(spec);
       const rbDesc = RAPIER.RigidBodyDesc.dynamic()
-        .setTranslation(spec.x, y + 0.15, spec.z)
+        .setTranslation(pose.x, pose.y, pose.z)
         .setLinearDamping(0.35)
         .setAngularDamping(0.6)
         .setCanSleep(true);
@@ -267,17 +380,42 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
       const colDesc =
         spec.kind === 'crate'
           ? RAPIER.ColliderDesc.cuboid(0.38, 0.38, 0.38)
-          : RAPIER.ColliderDesc.cylinder(0.5, 0.35);
+          : spec.kind === 'barrel'
+            ? RAPIER.ColliderDesc.cylinder(0.5, 0.35)
+            : spec.kind === 'cone'
+              ? RAPIER.ColliderDesc.cylinder(0.34, 0.24)
+              : RAPIER.ColliderDesc.cuboid(0.25, 0.24, 0.25);
       world.createCollider(colDesc.setDensity(0.55).setFriction(0.7).setRestitution(0.15), body);
+      g.position.set(pose.x, pose.y, pose.z);
       g.userData.index = i;
       props.push({ spec, mesh: g, body });
     });
   }
 
+  const resetProp = (p: DynamicProp) => {
+    const pose = propResetPose(p.spec);
+    p.body.setTranslation({ x: pose.x, y: pose.y, z: pose.z }, true);
+    p.body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
+    p.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    p.body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    p.mesh.position.set(pose.x, pose.y, pose.z);
+    p.mesh.quaternion.identity();
+  };
+
+  const applyPropQuality = () => {
+    props.forEach((p, i) => {
+      const active = i < quality.maxProps;
+      p.mesh.visible = active;
+      if (p.body.isEnabled() !== active) p.body.setEnabled(active);
+    });
+  };
+  applyPropQuality();
+
   /* --------------------------- rover + physics ------------------------- */
   await report(62, 'Charging the workshop rover…');
 
   const rover: RoverVisual = createRover(toon);
+  if (gears.count() === gears.total) rover.setSkin('gold');
   scene.add(rover.group);
 
   const START = { x: 0, z: 10.4 };
@@ -297,6 +435,9 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
   const player = {
     x: START.x,
     z: START.z,
+    y: 0,
+    vy: 0,
+    grounded: true,
     yaw: Math.PI, // facing the plaza (-Z)
     speed: 0,
     moving: false,
@@ -314,6 +455,11 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
   const coarse = window.matchMedia('(hover: none) and (pointer: coarse)').matches || isSmall;
   if (coarse) touchEl.hidden = false;
 
+  const audio: AudioHandle = createAudio();
+  opts.onSoundChange(audio.enabled());
+  let lastHonkAt = 0;
+  let honkStreak = 0;
+
   const input: InputController = createInput({
     canvas,
     joystick: joystickEl,
@@ -323,10 +469,31 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
     onStationsMenu: () => {
       if (!opts.isBlocked()) opts.onStationsMenu();
     },
+    onHonk: () => {
+      audio.honk();
+      rover.bounce(0.45);
+      spawnFx(player.x, 0.9, player.z, 4, 0xffd93d, 0.5, 0.8);
+      const now = performance.now();
+      if (now - lastHonkAt < 2200) {
+        honkStreak++;
+      } else {
+        honkStreak = 1;
+      }
+      lastHonkAt = now;
+      if (honkStreak === 3) {
+        honkStreak = 0;
+        spawnFx(player.x, 1.2, player.z, 24, 0xff6b6b, 2.2, 1.8);
+        spawnFx(player.x, 1.2, player.z, 24, 0x00e5ff, 2.2, 1.8);
+        opts.onEasterEgg?.('Three honks — the workshop echoes back!');
+      }
+    },
+    onRespawn: () => {
+      if (!opts.isBlocked() && !paused) handle.respawn();
+    },
   });
   input.setCamera(0, 0.56, 12.6);
 
-  /* -------------------------- minimap + audio -------------------------- */
+  /* -------------------------- minimap -------------------------- */
   const minimapEl = document.getElementById('hud-map') as HTMLElement | null;
   const minimapCanvas = document.getElementById('minimap') as HTMLCanvasElement | null;
   const minimap: MinimapHandle | null = minimapCanvas ? createMinimap(minimapCanvas, scenery.stations) : null;
@@ -336,8 +503,6 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
     opts.onMinimapChange(mapVisible);
   };
   applyMinimap();
-
-  const audio: AudioHandle = createAudio();
 
   /* ------------------------------- state ------------------------------- */
   let paused = false;
@@ -351,9 +516,17 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
   let promptSlug: string | null = null;
   let lastZone = '';
   let minimapFrame = 0;
+  let frameCount = 0;
+  let lastImpactAt = -10;
+  let shakeT = 0;
+  let skidTimer = 0;
+  let lastFov = 48;
 
   const stationBySlug = new Map<string, StationVisual>();
   for (const s of scenery.stations) stationBySlug.set(s.slug, s);
+
+  const stuck = createStuckTracker(START.x, START.z);
+  let stuckAdvised = false;
 
   const setPrompt = (station: StationVisual | null) => {
     const slug = station?.slug ?? null;
@@ -395,6 +568,9 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
     }
     player.x = x;
     player.z = z;
+    player.y = 0;
+    player.vy = 0;
+    player.grounded = true;
     player.speed = 0;
     playerBody.setTranslation({ x, y: PLAYER_Y, z }, true);
     playerBody.setNextKinematicTranslation({ x, y: PLAYER_Y, z });
@@ -403,6 +579,34 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
       camTarget.set(x, 0, z);
       rig.snap(camTarget);
     }
+  };
+
+  const setQuality = (level: QualityLevel, persist = true) => {
+    const next = qualitySettings(level);
+    const shadowsChanged = next.shadows !== quality.shadows;
+    quality = next;
+    qualityLevel = level;
+    if (persist) saveQualityPreference(level);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.maxPixelRatio));
+    env.sunLight.castShadow = quality.shadows;
+    env.sunLight.shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
+    if (shadowsChanged) {
+      renderer.shadowMap.enabled = quality.shadows;
+      env.sunLight.shadow.map?.dispose();
+      env.sunLight.shadow.map = null;
+      scene.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
+        if (Array.isArray(mat)) mat.forEach((m) => (m.needsUpdate = true));
+        else if (mat) mat.needsUpdate = true;
+      });
+      renderer.shadowMap.needsUpdate = true;
+    }
+    dustGeo.setDrawRange(0, Math.min(dustCount, quality.ambientParticles));
+    dust.visible = quality.ambientParticles > 0;
+    applyPropQuality();
+    opts.onQualityChange?.(level);
+    resize();
   };
 
   const handle: WorldHandle = {
@@ -455,6 +659,7 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
         rover.group.rotation.y = player.yaw;
         input.setCamera(Math.atan2(-fx, -fz), 0.52, 12.8);
       }
+      stuck.reset(player.x, player.z);
       camTarget.set(player.x, 0, player.z);
       rig.snap(camTarget);
       // Render one frame immediately so the deep link lands on the right view.
@@ -463,13 +668,69 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
       renderer.render(scene, camera);
       return true;
     },
+    respawn() {
+      const spawn = nearestSafeSpawn(player.x, player.z);
+      teleport(spawn.x, spawn.z, true);
+      stuck.reset(player.x, player.z);
+      stuckAdvised = false;
+      opts.onStuck?.(false);
+      rover.bounce(0.8);
+      audio.ui(false);
+      spawnFx(spawn.x, 0.15, spawn.z, 10, 0x00e5ff, 1.3, 0.9);
+      opts.onRespawn?.(spawn.label);
+    },
+    resetObjects() {
+      for (const p of props) resetProp(p);
+      stuck.reset(player.x, player.z);
+      stuckAdvised = false;
+      opts.onStuck?.(false);
+      audio.ui(false);
+      opts.onResetObjects?.();
+    },
+    setQuality(level) {
+      setQuality(level, true);
+    },
+    quality: () => qualityLevel,
+    setPanelInset(px) {
+      const next = Math.max(0, Math.round(px));
+      if (next === panelInset) return;
+      panelInset = next;
+      resize();
+    },
+    uiSound(open = true) {
+      audio.ui(open);
+    },
     teleport,
     playerPosition: () => ({ x: player.x, z: player.z, yaw: player.yaw }),
+    playerState: () => ({
+      x: player.x,
+      y: player.y,
+      z: player.z,
+      yaw: player.yaw,
+      speed: player.speed,
+      grounded: player.grounded,
+    }),
+    propStates: () =>
+      props.map((p) => {
+        const t = p.body.translation();
+        return { kind: p.spec.kind, x: t.x, y: t.y, z: t.z, enabled: p.body.isEnabled() };
+      }),
+    courseStatus: () => course.status(),
+    gearStats: () => ({ count: gears.count(), total: gears.total }),
+    resetGears() {
+      gears.reset();
+      rover.setSkin('default');
+      opts.onGearFound(0, gears.total);
+    },
+    resetCourseBest() {
+      course.resetBest();
+    },
     dispose,
   };
 
   /* -------------------------- initial callbacks ------------------------ */
   opts.onGearFound(gears.count(), gears.total);
+  opts.onQualityChange?.(qualityLevel);
 
   /* ----------------------------- warm-up ------------------------------- */
   await report(76, 'Warming up the shaders…');
@@ -486,7 +747,34 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
 
   await report(92, 'Opening the workshop gates…');
 
+  /* ------------------------- camera occlusion -------------------------- */
+  const raycaster = new THREE.Raycaster();
+  const rayDir = new THREE.Vector3();
+  let hiddenOccluders = new Set<THREE.Object3D>();
+  const occluderSet = new Set(scenery.occluders);
+  const updateOcclusion = () => {
+    rayDir.set(rig.target.x - camera.position.x, rig.target.y + 1.0 - camera.position.y, rig.target.z - camera.position.z);
+    const dist = rayDir.length();
+    if (dist < 0.01) return;
+    rayDir.divideScalar(dist);
+    raycaster.set(camera.position, rayDir);
+    raycaster.far = Math.max(0.1, dist - 1.6);
+    const hits = raycaster.intersectObjects(scenery.occluders, true);
+    const next = new Set<THREE.Object3D>();
+    for (const h of hits) {
+      let o: THREE.Object3D | null = h.object;
+      while (o && !occluderSet.has(o)) o = o.parent;
+      if (o) next.add(o);
+    }
+    for (const o of hiddenOccluders) {
+      if (!next.has(o)) o.visible = true;
+    }
+    for (const o of next) o.visible = false;
+    hiddenOccluders = next;
+  };
+
   /* ------------------------------ game loop ---------------------------- */
+  let prevJump = false;
   const tick = (now: number) => {
     if (disposed) return;
     rafId = requestAnimationFrame(tick);
@@ -497,6 +785,7 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
     const dt = Math.min(0.05, Math.max(0.0005, (now - lastTime) / 1000));
     lastTime = now;
     const time = (now - startTime) / 1000;
+    frameCount++;
 
     /* input + movement */
     const blocked = opts.isBlocked();
@@ -518,37 +807,136 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
         worldZ /= len;
       }
     }
+
     const baseSpeed = 6.4;
-    const maxSpeed = baseSpeed * (move.boost ? 1.7 : 1);
-    const targetSpeed = mag > 0.001 && !blocked ? maxSpeed : 0;
-    player.speed = damp(player.speed, targetSpeed, targetSpeed > player.speed ? 8 : 10, dt);
-    const moving = player.speed > 0.25 && mag > 0.001 && !blocked;
+    const maxSpeed = baseSpeed * (move.boost && !move.brake ? 1.7 : 1);
+    const wantsMove = mag > 0.001 && !blocked && !move.brake;
+    const targetSpeed = wantsMove ? maxSpeed : 0;
+    const prevSpeed = player.speed;
+    const accelLambda = targetSpeed > player.speed ? (move.boost ? 7 : 9) : move.brake ? 22 : 11;
+    player.speed = damp(player.speed, targetSpeed, accelLambda, dt);
+    if (targetSpeed === 0 && player.speed < 0.03) player.speed = 0;
+    const moving = player.speed > 0.25 && wantsMove;
+    player.moving = moving;
+
+    // Jump — edge-triggered so holding Space doesn't auto-bounce.
+    const jumpPressed = move.jump && !prevJump;
+    prevJump = move.jump;
+    if (jumpPressed && !blocked && player.grounded) {
+      player.vy = 6.6;
+      player.grounded = false;
+      audio.jump();
+      spawnFx(player.x, 0.12, player.z, 6, 0xf4f1e8, 0.9, 0.7);
+    }
+    if (!player.grounded) {
+      player.vy -= 18.5 * dt;
+      player.y += player.vy * dt;
+      if (player.y <= 0) {
+        const landing = Math.min(1, -player.vy / 9);
+        player.y = 0;
+        player.vy = 0;
+        player.grounded = true;
+        rover.bounce(1 + landing * 0.6);
+        audio.impact(0.3 + landing * 0.35);
+        spawnFx(player.x, 0.08, player.z, 10, 0xf4f1e8, 1.5, 0.8);
+      }
+    }
+
+    let steer = 0;
     if (moving) {
       const step = player.speed * dt;
+      const bx = player.x;
+      const bz = player.z;
       applyPlayerPhysics(worldX * step, worldZ * step, dt);
+      const moved = Math.hypot(player.x - bx, player.z - bz);
+      // Collision impact: pushing hard but not advancing much.
+      if (player.speed > 3.2 && moved < step * 0.35 && time - lastImpactAt > 0.6) {
+        lastImpactAt = time;
+        const force = Math.min(1, (player.speed - 2.4) / 7);
+        player.speed *= 0.35;
+        shakeT = 0.55 + force * 0.5;
+        rover.bounce(1.3 + force * 0.6);
+        audio.impact(0.3 + force * 0.7);
+        spawnFx(bx + worldX * 0.8, 0.45, bz + worldZ * 0.8, 10, 0xffd93d, 1.5, 1.1);
+      }
       // face travel direction
       const targetYaw = Math.atan2(worldX, worldZ);
-      player.yaw += angleDelta(player.yaw, targetYaw) * Math.min(1, dt * 10);
+      const dyaw = angleDelta(player.yaw, targetYaw);
+      steer = Math.max(-1, Math.min(1, dyaw * 1.2));
+      player.yaw += dyaw * Math.min(1, dt * 10);
     } else if (!blocked) {
       // settle against the ground / obstacles
       applyPlayerPhysics(0, 0, dt);
     }
-    player.moving = moving;
 
-    // slightly kick props awake when the rover is near so they don't feel frozen
-    rover.group.position.set(player.x, 0, player.z);
+    // Rover visual + suspension weight transfer.
+    const baseMax = baseSpeed * 1.7;
+    const speedRatio = Math.min(1, player.speed / baseMax);
+    const accel = Math.max(-1, Math.min(1, (player.speed - prevSpeed) / (dt * 30)));
+    rover.group.position.set(player.x, player.y, player.z);
     rover.group.rotation.y = player.yaw;
-    const speedRatio = Math.min(1, player.speed / (baseSpeed * 1.7));
-    rover.update(time, dt, speedRatio, moving, osReducedMotion);
+    rover.update(time, dt, {
+      speedRatio,
+      moving,
+      reducedMotion: osReducedMotion,
+      accel,
+      brake: move.brake && mag > 0.01 ? 1 : 0,
+      airborne: !player.grounded,
+      steer,
+    });
+
+    // Dust / skid puffs behind the wheels.
+    skidTimer -= dt;
+    const skidding = !osReducedMotion && player.grounded && ((move.brake && player.speed > 2) || (speedRatio > 0.72 && Math.abs(steer) > 0.25));
+    if (skidding && skidTimer <= 0 && quality.effectParticles > 0) {
+      skidTimer = 0.055;
+      spawnFx(player.x - Math.sin(player.yaw) * 0.55, 0.1, player.z - Math.cos(player.yaw) * 0.55, 3, 0x9fefff, 0.7, 0.6);
+    }
+
+    // Stuck detection → suggest respawn once.
+    const inputActive = mag > 0.15 && !blocked && player.grounded;
+    const stuckResult = stuck.update({ x: player.x, z: player.z, input: inputActive, dt });
+    if (stuckResult.suggest && !stuckAdvised) {
+      stuckAdvised = true;
+      opts.onStuck?.(true);
+    }
 
     /* physics step + prop sync */
     world.timestep = dt;
     world.step();
     for (const p of props) {
+      if (!p.mesh.visible) continue;
       const t = p.body.translation();
       const q = p.body.rotation();
       p.mesh.position.set(t.x, t.y, t.z);
       p.mesh.quaternion.set(q.x, q.y, q.z, q.w);
+    }
+
+    /* effect particles */
+    let fxDirty = false;
+    for (let i = 0; i < FX_MAX; i++) {
+      if (fxLife[i]! <= 0) continue;
+      fxLife[i] = fxLife[i]! - dt;
+      fxDirty = true;
+      if (fxLife[i]! <= 0) {
+        fxPos[i * 3 + 1] = -50;
+        fxCol[i * 3] = 0;
+        fxCol[i * 3 + 1] = 0;
+        fxCol[i * 3 + 2] = 0;
+        continue;
+      }
+      fxVel[i * 3 + 1] = fxVel[i * 3 + 1]! - 2.8 * dt;
+      fxPos[i * 3] = fxPos[i * 3]! + fxVel[i * 3]! * dt;
+      fxPos[i * 3 + 1] = fxPos[i * 3 + 1]! + fxVel[i * 3 + 1]! * dt;
+      fxPos[i * 3 + 2] = fxPos[i * 3 + 2]! + fxVel[i * 3 + 2]! * dt;
+      const k = Math.max(0, fxLife[i]! / fxMaxLife[i]!);
+      fxCol[i * 3] = fxBase[i * 3]! * k;
+      fxCol[i * 3 + 1] = fxBase[i * 3 + 1]! * k;
+      fxCol[i * 3 + 2] = fxBase[i * 3 + 2]! * k;
+    }
+    if (fxDirty) {
+      fxGeo.attributes.position!.needsUpdate = true;
+      fxGeo.attributes.color!.needsUpdate = true;
     }
 
     /* day / night blend */
@@ -568,7 +956,20 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
       const count = gears.count();
       rover.bounce();
       audio.pickup();
+      spawnFx(player.x, 0.8, player.z, 10, 0xffd93d, 1.1, 1.2);
+      if (count === gears.total) {
+        rover.setSkin('gold');
+        audio.chime();
+      }
       opts.onGearFound(count, gears.total);
+    }
+
+    /* course: timed gate loop */
+    const courseEvent = course.update(time, dt, player.x, player.z);
+    if (courseEvent) {
+      if (courseEvent.type === 'checkpoint') audio.pickup();
+      else if (courseEvent.type === 'finished') audio.chime();
+      opts.onCourseEvent?.(courseEvent);
     }
 
     /* stations: prompt + zone */
@@ -608,17 +1009,27 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
     /* audio */
     audio.setMotion(speedRatio, night > 0.5);
 
-    /* camera */
-    camTarget.set(player.x, 0, player.z);
+    /* camera: follow, speed FOV + distance, shake, occlusion fade */
+    camTarget.set(player.x, player.y * 0.55, player.z);
     rig.update(camTarget, dt);
-    const shake = moving ? Math.sin(time * 11) * 0.008 * speedRatio : 0;
+    const camDist = input.dist + speedRatio * 1.15;
+    orbitOffset(input.yaw, input.pitch, camDist, offsetVec);
+    if (shakeT > 0) shakeT = Math.max(0, shakeT - dt * 2.6);
+    const shake = (moving ? Math.sin(time * 11) * 0.008 * speedRatio : 0) + shakeT * 0.09;
     camera.position.set(
-      rig.target.x + Math.sin(input.yaw) * Math.cos(input.pitch) * input.dist,
-      Math.max(1.7, rig.target.y + Math.sin(input.pitch) * input.dist),
-      rig.target.z + Math.cos(input.yaw) * Math.cos(input.pitch) * input.dist,
+      rig.target.x + offsetVec.x,
+      Math.max(1.7, rig.target.y + offsetVec.y),
+      rig.target.z + offsetVec.z,
     );
     if (!osReducedMotion && moving) camera.position.y += Math.sin(time * 9) * 0.025;
-    camera.lookAt(rig.target.x + shake, rig.target.y + 1.15, rig.target.z + shake);
+    camera.lookAt(rig.target.x + shake * Math.sin(time * 37), rig.target.y + 1.15 + shake * Math.cos(time * 29), rig.target.z + shake * Math.cos(time * 41));
+    const fovTarget = 48 + speedRatio * 7 + (move.boost && moving ? 2 : 0);
+    camera.fov = damp(camera.fov, fovTarget, 4, dt);
+    if (Math.abs(camera.fov - lastFov) > 0.02) {
+      camera.updateProjectionMatrix();
+      lastFov = camera.fov;
+    }
+    if (frameCount % 5 === 0) updateOcclusion();
 
     /* minimap (throttle to ~20 Hz) */
     minimapFrame++;
@@ -645,6 +1056,7 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
     audio.dispose();
     minimap?.dispose();
     gears.dispose();
+    course.dispose();
     world.free();
     renderer.dispose();
   }

@@ -23,6 +23,7 @@ graph TD
   subgraph AppBootstrap["Application Bootstrap"]
     WorldMain["World Main src/main.ts"]
     FastMain["Standalone Fast View Entry src/fast.ts"]
+    ProgressStore["Achievements and Local Best Helpers src/progress.ts"]
     GeneratedProfile["Generated Typed Profile src/generated/profile.ts"]
     Analytics["Analytics Events src/analytics.ts"]
   end
@@ -36,6 +37,11 @@ graph TD
     StationsModule["Station Meshes and Labels src/world/stations.ts"]
     PlayerModule["Workshop Rover and Character Controller src/world/player.ts"]
     InputModule["Keyboard Mouse Touch Gamepad Input src/world/input.ts"]
+    ControlsModule["Drive Jump Brake Boost Honk and Camera Feel src/world/controls.ts"]
+    RecoveryModule["Stuck Detection Respawn and Copy Helpers src/world/recovery.ts"]
+    QualityModule["Low and High Quality Presets src/world/quality.ts"]
+    PropsModule["Pushable Crates Barrels and Cones src/world/props.ts"]
+    CourseModule["Timed Gate Course src/world/course.ts"]
     GearsModule["Golden Gear Collectibles src/world/gears.ts"]
     MinimapModule["Minimap Canvas src/world/minimap.ts"]
     AudioModule["Procedural Audio src/world/audio.ts"]
@@ -43,9 +49,10 @@ graph TD
 
   %% ── UI ────────────────────────────────────────────────────────────────
   subgraph UserInterface["User Interface Layer"]
-    Panel["Station Drawer Menus Dialogs and Toasts src/ui/panel.ts"]
+    Panel["Station Drawer Menus Achievements Behind the Scenes Dialogs and Toasts src/ui/panel.ts"]
     FocusTrap["Focus Trap and Restore src/ui/focus.ts"]
     Icons["Inline SVG Icons src/ui/icons.ts"]
+    EmailLinks["Runtime Email Assembly src/ui/email.ts"]
   end
 
   %% ── Tools ─────────────────────────────────────────────────────────────
@@ -83,7 +90,7 @@ graph TD
     SourcesMap["Fact Source Map content/SOURCES.md"]
     PublicAssets["Public Assets CV PDF Demo Tiles Favicon Manifest"]
     GeneratedOutputs["Generated Outputs Sitemap Robots Open Graph Images and HTML"]
-    BrowserStorage["Browser localStorage Found Gears"]
+    BrowserStorage["Browser localStorage Gears Achievements Course Best and Preferences"]
   end
 
   %% ── External ──────────────────────────────────────────────────────────
@@ -120,6 +127,9 @@ graph TD
   FastPage --> FastMain
   WorldMain --> GeneratedProfile
   FastMain --> GeneratedProfile
+  WorldMain --> ProgressStore
+  Panel --> ProgressStore
+  FastMain --> EmailLinks
   WorldMain --> WorldIndex
   WorldMain --> Panel
   WorldMain --> Analytics
@@ -134,10 +144,17 @@ graph TD
   WorldIndex --> StationsModule
   WorldIndex --> PlayerModule
   WorldIndex --> InputModule
+  WorldIndex --> ControlsModule
+  WorldIndex --> RecoveryModule
+  WorldIndex --> QualityModule
+  WorldIndex --> PropsModule
+  WorldIndex --> CourseModule
   WorldIndex --> GearsModule
   WorldIndex --> MinimapModule
   WorldIndex --> AudioModule
+  CourseModule --> ProgressStore
   GearsModule --> BrowserStorage
+  ProgressStore --> BrowserStorage
   Terrain --> Textures
   Sky --> Textures
   StationsModule --> Textures
@@ -177,7 +194,7 @@ graph TD
   %% ── Styling ───────────────────────────────────────────────────────────
   class WorldPage,FastPage,ProjectPages,NotFoundPage Gateway;
   class ProfileJson,SourcesMap,PublicAssets,GeneratedOutputs,BrowserStorage,GeneratedProfile DataLayer;
-  class WorldMain,FastMain,Analytics,WorldIndex,Terrain,Textures,Sky,StationsModule,PlayerModule,InputModule,GearsModule,MinimapModule,AudioModule,Panel,FocusTrap,Icons,ToolRegistry,InverseKinematicsTool,TrajectoryTool,SegmentationTool,NeuralNetworkTool,CanvasHelpers,TrajectoryProfiles,NeuralNetworkMath,BaseStyles,WorldStyles,ContentSchema,BuildContent,HtmlTemplates,UnitTests,EndToEndTests,LighthouseGate,ArchitectureSnapshot,ContinuousIntegration,DeploymentWorkflow Primary;
+  class WorldMain,FastMain,ProgressStore,Analytics,WorldIndex,Terrain,Textures,Sky,StationsModule,PlayerModule,InputModule,ControlsModule,RecoveryModule,QualityModule,PropsModule,CourseModule,GearsModule,MinimapModule,AudioModule,Panel,FocusTrap,Icons,EmailLinks,ToolRegistry,InverseKinematicsTool,TrajectoryTool,SegmentationTool,NeuralNetworkTool,CanvasHelpers,TrajectoryProfiles,NeuralNetworkMath,BaseStyles,WorldStyles,ContentSchema,BuildContent,HtmlTemplates,UnitTests,EndToEndTests,LighthouseGate,ArchitectureSnapshot,ContinuousIntegration,DeploymentWorkflow Primary;
   class GoatCounter,GitHubPages External;
 
   style EntryPoints fill:#080d1a,color:#00ffff,stroke:#00ffff
@@ -241,7 +258,7 @@ flowchart LR
   subgraph Bundling["Production Build"]
     TypeScriptCompiler["tsc --noEmit Type Check"]
     ViteBuild["Vite Multi-Page Build with vite-plugin-wasm"]
-    DistFolder["dist/ Static Bundle (6.7 MB)"]
+    DistFolder["dist/ Static Bundle (~6.5 MB)"]
   end
 
   subgraph Delivery["Delivery and Verification"]
@@ -275,7 +292,7 @@ flowchart LR
   PagesDeploy --> BrowserRuntime
   QualityChecks --> BrowserRuntime
 
-  class ProfileSource,FactMap WorldHtml,FastHtml,ProjectHtml,NotFoundHtml,Discovery,OpenGraph,DistFolder DataLayer;
+  class ProfileSource,FactMap,WorldHtml,FastHtml,ProjectHtml,NotFoundHtml,Discovery,OpenGraph,DistFolder DataLayer;
   class PagesDeploy,BrowserRuntime Gateway;
   class SchemaCheck,TemplateEngine,TypedModule,Images,TypeScriptCompiler,ViteBuild,QualityChecks Primary;
   style Authoring fill:#080d1a,color:#00ffff,stroke:#00ffff
@@ -339,3 +356,62 @@ flowchart LR
   style Branching fill:#080d1a,color:#00ffff,stroke:#00ffff
   style InPlace fill:#080d1a,color:#00ffff,stroke:#00ffff
 ```
+
+## Progression and timed-course data flow
+
+```mermaid
+flowchart LR
+  classDef Primary fill:#00ffff,color:#000,stroke:#080d1a;
+  classDef Gateway fill:#ee82ff,color:#fff,stroke:#080d1a;
+  classDef DataLayer fill:#ff1493,color:#fff,stroke:#080d1a;
+  classDef External fill:#444,color:#ccc,stroke:#666;
+
+  subgraph WorldInputs["World Interactions"]
+    StationOpen["Station Drawer Open"]
+    ToolOpen["Interactive Explainer Open"]
+    GearCollect["Golden Gear Collect"]
+    CourseDrive["Drive Through START and Gates 1 to 5"]
+  end
+
+  subgraph WorldRuntime["World Runtime"]
+    CourseModule["Timed Course Module src/world/course.ts"]
+    GearsModule["Gear Collectibles src/world/gears.ts"]
+    WorldHandle["World Handle src/world/index.ts"]
+    MainCallbacks["Progress Callbacks src/main.ts"]
+  end
+
+  subgraph ProgressLayer["Local Progress"]
+    ProgressHelpers["Achievements and Best Time Helpers src/progress.ts"]
+    PanelModal["Achievements Modal src/ui/panel.ts"]
+    LocalStorage["localStorage zk-achievements-v1 zk-gears-v1 zk-course-best-v1"]
+  end
+
+  StationOpen --> MainCallbacks
+  ToolOpen --> MainCallbacks
+  CourseDrive --> CourseModule
+  CourseModule --> WorldHandle
+  GearCollect --> GearsModule
+  GearsModule --> WorldHandle
+  WorldHandle --> MainCallbacks
+  MainCallbacks --> ProgressHelpers
+  ProgressHelpers --> LocalStorage
+  ProgressHelpers --> PanelModal
+  PanelModal -->|reset| ProgressHelpers
+  ProgressHelpers -->|reset gears and best time| WorldHandle
+
+  class StationOpen,ToolOpen,GearCollect,CourseDrive Gateway;
+  class CourseModule,GearsModule,WorldHandle,MainCallbacks,ProgressHelpers,PanelModal Primary;
+  class LocalStorage DataLayer;
+  style WorldInputs fill:#080d1a,color:#00ffff,stroke:#00ffff
+  style WorldRuntime fill:#080d1a,color:#00ffff,stroke:#00ffff
+  style ProgressLayer fill:#080d1a,color:#00ffff,stroke:#00ffff
+```
+
+**Legend**
+
+| Class | Colour | Meaning |
+|---|---|---|
+| `Primary` | `#00ffff` fill, dark text | Runtime modules and local helpers |
+| `Gateway` | `#ee82ff` fill, white text | User interactions that create progress |
+| `DataLayer` | `#ff1493` fill, white text | Browser-local persistence |
+| `External` | `#444` fill, light text | Third-party services outside the repository (none in this flow) |

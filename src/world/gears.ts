@@ -173,7 +173,12 @@ export function createGears(toon: THREE.Texture, glowTex: THREE.Texture): GearsH
         (v.glow.material as THREE.SpriteMaterial).opacity = 0.5;
         found[i] = false;
       }
-      saveFound(found);
+      // Remove the key entirely so a progress reset leaves no stored state.
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        /* ignore */
+      }
     },
     dispose() {
       group.traverse((o) => {

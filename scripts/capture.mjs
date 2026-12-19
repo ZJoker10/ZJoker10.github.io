@@ -8,11 +8,15 @@
  *   node scripts/capture.mjs --out some-dir --no-lighthouse
  *
  * Output:
- *   screenshots/01-loader.png            loading screen (held at the physics step)
- *   screenshots/02-spawn.png             world spawn view with HUD + minimap
+ *   screenshots/01-loader.png             loading screen (held at the physics step)
+ *   screenshots/02-spawn.png              world spawn view with HUD + minimap
  *   screenshots/03..09-station-<slug>.png each station (drawer open, camera focused)
- *   screenshots/10-mobile-spawn.png      mobile viewport (390×844, touch HUD)
- *   screenshots/11-mobile-fast-view.png  mobile viewport Fast view
+ *   screenshots/10-physics-props.png      pushable crates/barrels/cones near the plaza
+ *   screenshots/11-achievements.png       achievements modal with local progress
+ *   screenshots/12-behind-scenes.png      Behind the scenes modal
+ *   screenshots/13-course-gates.png       timed-course START ring and numbered gates
+ *   screenshots/14-mobile-spawn.png       mobile viewport (390×844, touch HUD)
+ *   screenshots/15-mobile-fast-view.png   mobile viewport Fast view
  *   console-errors.json                  console errors, page errors, failed requests
  *   lighthouse/*.json                    Lighthouse JSON reports
  *   summary.json + index.html            machine-readable + human-readable overview
@@ -294,6 +298,37 @@ try {
     await settle(page, 450);
     await shot(page, `${number}-station-${slug}.png`, `Station — ${name} (${slug}) panel with camera focused`);
   }
+
+  // 10 — Pushable physics props around the plaza.
+  point = 'props';
+  await page.evaluate(() => window.__zk.ui.closeStation());
+  await page.evaluate(() => window.__zk.world().teleport(3.8, 4.6, true));
+  await settle(page, 500);
+  await shot(page, '10-physics-props.png', 'Physics — pushable crates, barrels and cones beside the plaza');
+
+  // 11 — Achievements / local progress modal.
+  point = 'achievements';
+  await page.locator('#btn-achievements').click();
+  await page.locator('#modal-root .achievements-card').waitFor({ state: 'visible', timeout: 5000 });
+  await settle(page, 250);
+  await shot(page, '11-achievements.png', 'Achievements — local progress, course best time and reset control');
+  await page.locator('#ach-close').click();
+
+  // 12 — Behind the scenes modal.
+  point = 'behind-scenes';
+  await page.locator('#btn-stations').click();
+  await page.locator('#stations-menu [data-ui-action="behind-scenes"]').click();
+  await page.locator('#modal-root .bts-modal').waitFor({ state: 'visible', timeout: 5000 });
+  await settle(page, 250);
+  await shot(page, '12-behind-scenes.png', 'Behind the scenes — stack, procedural parts, performance, audio and credits');
+  await page.locator('#bts-close').click();
+
+  // 13 — Timed course starting gate and numbered checkpoints.
+  point = 'course';
+  await page.evaluate(() => window.__zk.world().teleport(8, 8.5, true));
+  await settle(page, 450);
+  await shot(page, '13-course-gates.png', 'Timed course — yellow START/FINISH gate and checkpoint rings');
+
   await desktop.close();
 
   /* ----------------------------- mobile view ---------------------------- */
@@ -312,7 +347,7 @@ try {
   await mpage.locator('#loading').waitFor({ state: 'hidden', timeout: 10_000 });
   await mpage.locator('#hud-touch').waitFor({ state: 'visible', timeout: 10_000 });
   await settle(mpage, 700);
-  await shot(mpage, '10-mobile-spawn.png', 'Mobile viewport (390×844) — world HUD with virtual joystick');
+  await shot(mpage, '14-mobile-spawn.png', 'Mobile viewport (390×844) — world HUD with virtual joystick');
 
   point = 'mobile:fast-view';
   await mpage.locator('#btn-fast').click();
@@ -320,7 +355,7 @@ try {
   await mpage.locator('#fv-h1').waitFor({ state: 'visible', timeout: 5000 });
   await mpage.evaluate(() => document.fonts.ready.then(() => true));
   await settle(mpage, 250);
-  await shot(mpage, '11-mobile-fast-view.png', 'Mobile viewport (390×844) — Fast view in place (conventional portfolio)');
+  await shot(mpage, '15-mobile-fast-view.png', 'Mobile viewport (390×844) — Fast view in place (conventional portfolio)');
   await mobile.close();
 
   await browser.close();

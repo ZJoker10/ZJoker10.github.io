@@ -4,7 +4,15 @@ import { profile } from './generated/profile';
 import { createUI, type UI } from './ui/panel';
 import { icon } from './ui/icons';
 import { trackEvent } from './analytics';
+import {
+  clearProgressStorage,
+  formatMs,
+  recordChallengeTried,
+  recordExplainerOpened,
+  recordStationVisit,
+} from './progress';
 import type { WorldHandle } from './world';
+import type { CourseEvent } from './world/course';
 
 const byId = <T extends HTMLElement>(id: string): T | null => document.getElementById(id) as T | null;
 
@@ -28,8 +36,10 @@ const promptBtn = byId<HTMLButtonElement>('prompt-btn')!;
 const touchInteract = byId<HTMLButtonElement>('touch-interact')!;
 const btnFast = byId<HTMLButtonElement>('btn-fast')!;
 const btnStations = byId<HTMLButtonElement>('btn-stations')!;
+const btnAchievements = byId<HTMLButtonElement>('btn-achievements');
 const btnTheme = byId<HTMLButtonElement>('btn-theme')!;
 const btnSound = byId<HTMLButtonElement>('btn-sound')!;
+const btnQuality = byId<HTMLButtonElement>('btn-quality');
 const btnHelp = byId<HTMLButtonElement>('btn-help')!;
 const stationsMenu = byId<HTMLDivElement>('stations-menu')!;
 const modalRoot = byId<HTMLDivElement>('modal-root')!;
@@ -71,9 +81,32 @@ function setPrompt(text: string | null): void {
 
 const ui: UI = createUI({
   onStationOpen: (slug) => {
+    recordStationVisit(slug);
     // Align the rover & camera with the station behind the open drawer.
     world?.focusStation(slug);
+    world?.uiSound(true);
+    requestAnimationFrame(() => {
+      const drawer = document.querySelector<HTMLElement>('.drawer.is-open');
+      const w = drawer ? drawer.getBoundingClientRect().width : 0;
+      world?.setPanelInset(w);
+    });
   },
+  onStationClose: () => {
+    world?.uiSound(false);
+    world?.setPanelInset(0);
+  },
+  onUiSound: (open) => {
+    world?.uiSound(open);
+  },
+  onExplainerOpened: (id) => {
+    recordExplainerOpened(id);
+  },
+  onResetProgress: () => {
+    clearProgressStorage();
+    world?.resetGears();
+    world?.resetCourseBest();
+  },
+  getGearStats: () => world?.gearStats() ?? { count: 0, total: 5 },
 });
 
 /* ------------------------------------------------------------------ */
@@ -158,6 +191,12 @@ interface WorldInitOptions {
   onThemeChange(night: boolean): void;
   onSoundChange(on: boolean): void;
   onMinimapChange(visible: boolean): void;
+  onQualityChange?(level: 'low' | 'high'): void;
+  onStuck?(stuck: boolean): void;
+  onRespawn?(label: string): void;
+  onResetObjects?(): void;
+  onCourseEvent?(event: CourseEvent): void;
+  onEasterEgg?(message: string): void;
   onReady(): void;
 }
 type WorldInit = (options: WorldInitOptions) => Promise<WorldHandle>;
@@ -241,12 +280,44 @@ async function bootWorld(): Promise<void> {
       },
       onSoundChange: (on) => {
         btnSound.innerHTML = icon(on ? 'sound' : 'mute', 18);
-        btnSound.title = on ? 'Mute sound (O)' : 'Sound on (O)';
+        btnSound.title = on ? 'Mute sound (L)' : 'Sound on (L)';
         btnSound.setAttribute('aria-label', on ? 'Mute sound' : 'Turn sound on');
         btnSound.setAttribute('aria-pressed', String(on));
       },
       onMinimapChange: () => {
         /* world toggles #hud-map itself */
+      },
+      onQualityChange: (level) => {
+        if (!btnQuality) return;
+        btnQuality.title = `Graphics quality: ${level} (P)`;
+        btnQuality.setAttribute('aria-label', `Graphics quality: ${level}. Switch to ${level === 'high' ? 'low' : 'high'}`);
+        btnQuality.setAttribute('aria-pressed', String(level === 'high'));
+        btnQuality.dataset.quality = level;
+      },
+      onStuck: (isStuck) => {
+        if (isStuck) ui.toast('Stuck? Press R to respawn the rover.', 3800);
+      },
+      onRespawn: (label) => {
+        ui.toast(`Respawned near ${label}.`, 1800);
+      },
+      onResetObjects: () => {
+        ui.toast('Crates, cones and robot parts reset.', 1800);
+      },
+      onCourseEvent: (ev: CourseEvent) => {
+        if (ev.type === 'started') {
+          recordChallengeTried();
+          ui.toast('Course started! Hit gates 1 → 5 in order, then return to START.', 3000);
+        } else if (ev.type === 'checkpoint') {
+          ui.toast(`Checkpoint ${ev.checkpoint}/5 · ${formatMs(ev.timeMs)}`, 1500);
+        } else if (ev.type === 'finished') {
+          recordChallengeTried();
+          const time = formatMs(ev.timeMs);
+          if (ev.best) ui.toast(`Course complete — ${time}! New best time.`, 4200);
+          else ui.toast(`Course complete — ${time}.`, 3200);
+        }
+      },
+      onEasterEgg: (message) => {
+        ui.toast(message, 3200);
       },
       onReady: () => {
         worldReady = true;
@@ -304,6 +375,23 @@ sceneCanvas.addEventListener('webglcontextlost', (event) => {
 
 document.addEventListener('click', (event) => {
   const target = event.target as Element | null;
+  const worldAction = target?.closest<HTMLElement>('[data-world-action]');
+  if (worldAction) {
+    event.preventDefault();
+    const action = worldAction.dataset.worldAction;
+    if (action === 'respawn') {
+      ui.closeHelp();
+      world?.respawn();
+    } else if (action === 'reset-objects') {
+      ui.closeHelp();
+      world?.resetObjects();
+    } else if (action === 'toggle-quality' && world) {
+      const next = world.quality() === 'high' ? 'low' : 'high';
+      world.setQuality(next);
+      ui.toast(`Graphics quality: ${next === 'high' ? 'High' : 'Low'}.`, 1500);
+    }
+    return;
+  }
   const actionEl = target?.closest<HTMLElement>('[data-action]');
   if (actionEl) {
     const action = actionEl.dataset.action;
@@ -321,12 +409,19 @@ document.addEventListener('click', (event) => {
 });
 
 btnStations.addEventListener('click', () => ui.toggleStationsMenu());
+btnAchievements?.addEventListener('click', () => ui.openAchievements());
 btnHelp.addEventListener('click', () => ui.openHelp());
 btnTheme.addEventListener('click', () => {
   if (world) world.toggleDayNight();
 });
 btnSound.addEventListener('click', () => {
   if (world) world.toggleSound();
+});
+btnQuality?.addEventListener('click', () => {
+  if (!world) return;
+  const next = world.quality() === 'high' ? 'low' : 'high';
+  world.setQuality(next);
+  ui.toast(`Graphics quality: ${next === 'high' ? 'High' : 'Low'}.`, 1500);
 });
 promptBtn.addEventListener('click', () => world?.interact());
 touchInteract.addEventListener('click', () => world?.interact());
@@ -371,7 +466,7 @@ window.addEventListener('keydown', (event) => {
     return;
   }
 
-  if (code === 'KeyH' || (code === 'Slash' && event.shiftKey)) {
+  if (code === 'Slash' && event.shiftKey) {
     if (!worldReady || ui.isBlocking()) return;
     event.preventDefault();
     ui.openHelp();
@@ -384,14 +479,23 @@ window.addEventListener('keydown', (event) => {
     if (!event.repeat) world?.toggleDayNight();
   } else if (code === 'KeyM') {
     if (!event.repeat) world?.toggleMinimap();
-  } else if (code === 'KeyO') {
+  } else if (code === 'KeyL' || code === 'KeyO') {
     if (!event.repeat) world?.toggleSound();
+  } else if (code === 'KeyP') {
+    if (!event.repeat && world) {
+      const next = world.quality() === 'high' ? 'low' : 'high';
+      world.setQuality(next);
+      ui.toast(`Graphics quality: ${next === 'high' ? 'High' : 'Low'}.`, 1500);
+    }
   }
 });
 
 // Touch / narrow screens: keep the map hidden if the window grows or shrinks.
 window.addEventListener('resize', () => {
   if (window.innerWidth <= 760 && !hudMap.hidden) hudMap.hidden = true;
+  const drawer = document.querySelector<HTMLElement>('.drawer.is-open');
+  if (drawer) world?.setPanelInset(drawer.getBoundingClientRect().width);
+  else world?.setPanelInset(0);
 });
 
 /* ------------------------------------------------------------------ */

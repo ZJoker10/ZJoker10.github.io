@@ -128,7 +128,7 @@ async function audit(path, { categories = ['performance', 'accessibility', 'best
   return result;
 }
 
-const thresholds = { performance: 90, accessibility: 90, seo: 90 };
+const thresholds = { performance: 90, accessibility: 90, 'best-practices': 90, seo: 90 };
 
 function scoreTable(lhr) {
   const cats = lhr.categories;
@@ -172,9 +172,9 @@ async function runGate(label, path, { enforce = true, formFactor = 'desktop', ca
 }
 
 try {
-  // Fast view: the contractual gate (desktop enforced; mobile reported for information).
+  // Fast view: the contractual gate on all four categories, desktop and mobile.
   await runGate('Fast view /cv/', '/cv/', { enforce: true, formFactor: 'desktop' });
-  const mobile = await runGate('Fast view /cv/', '/cv/', { enforce: false, formFactor: 'mobile' });
+  const mobile = await runGate('Fast view /cv/', '/cv/', { enforce: true, formFactor: 'mobile' });
 
   if (auditWorld) {
     await runGate('3D world /', '/', { enforce: enforceWorld, formFactor: 'desktop', cats: { accessibility: 90, seo: 90 } });

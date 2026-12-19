@@ -46,6 +46,8 @@ export interface WorldScenery {
   group: THREE.Group;
   stations: StationVisual[];
   colliders: Collider[];
+  /** Trees, rocks and lamps that may block the camera-to-rover line. */
+  occluders: THREE.Object3D[];
   lampGlows: THREE.SpriteMaterial[];
   crystals: { mesh: THREE.Mesh; baseY: number; phase: number }[];
   update(time: number, dt: number, night: number, activeSlug: string | null): void;
@@ -737,6 +739,7 @@ export function buildWorldScenery(profileStations: { slug: string; name: string;
   const basePath = makePathTexture();
   const stations: StationVisual[] = [];
   const colliders: Collider[] = [];
+  const occluders: THREE.Object3D[] = [];
 
   const builders: Record<string, (m: Materials, t: Textures) => StationBuild> = {
     about: buildAbout,
@@ -886,6 +889,7 @@ export function buildWorldScenery(profileStations: { slug: string; name: string;
     const tier2 = mesh(coneGeo2, treeMats[Math.floor(rand() * treeMats.length)]!, 0, 3.35, 0);
     t.add(trunk, tier1, tier2);
     group.add(t);
+    occluders.push(t);
     treePositions.push([x, z, sc]);
     colliders.push({ x, z, r: 0.55 * sc, slug: 'tree' });
   }
@@ -906,6 +910,7 @@ export function buildWorldScenery(profileStations: { slug: string; name: string;
     const rock = mesh(rockGeo, rockMats[rocks % 2]!, x, 0.18 * sc, z, { x: rand() * 2, y: rand() * 3 });
     rock.scale.set(sc, sc * (0.6 + rand() * 0.5), sc);
     group.add(rock);
+    occluders.push(rock);
     rocks++;
   }
 
@@ -964,6 +969,7 @@ export function buildWorldScenery(profileStations: { slug: string; name: string;
     group,
     stations,
     colliders,
+    occluders,
     lampGlows,
     crystals,
     update(time, dt, night, activeSlug) {

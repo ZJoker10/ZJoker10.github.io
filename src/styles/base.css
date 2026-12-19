@@ -4,6 +4,29 @@
             amber #FFD93D · paper #F4F1E8
    ========================================================================== */
 
+/* Self-hosted variable fonts (preloaded by every page head). */
+@font-face {
+  font-family: 'Space Grotesk Variable';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 300 700;
+  src: url('/fonts/space-grotesk-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-style: normal;
+  font-display: optional;
+  font-weight: 100 800;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+}
+
 :root {
   --ink: #0b1020;
   --ink-2: #1b2440;
@@ -512,6 +535,33 @@ kbd {
   color: var(--text-soft);
   max-width: 68ch;
 }
+.fv-availability {
+  margin-top: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #0d6b5d;
+}
+.fv-availability::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #1db98a;
+  box-shadow: 0 0 0 4px rgba(29, 185, 138, 0.14);
+  flex: none;
+}
+.fv-secondary {
+  margin-top: 0.8rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-soft);
+  max-width: 68ch;
+}
 
 .fv-chips {
   display: flex;
@@ -567,6 +617,9 @@ kbd {
 .fv-section-alt .eyebrow {
   color: var(--cyan);
 }
+.fv-section-alt .section-note {
+  color: #c4cfe6;
+}
 
 .fv-section-dark {
   background: var(--ink);
@@ -610,6 +663,30 @@ kbd {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.1rem;
 }
+.more-projects {
+  margin-top: 1.4rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.more-projects > summary {
+  padding: 0.95rem 1.2rem;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  list-style: none;
+}
+.more-projects > summary::-webkit-details-marker { display: none; }
+.more-projects > summary::after {
+  content: '+';
+  float: right;
+  font-family: var(--font-mono);
+  color: var(--coral-ink);
+}
+.more-projects[open] > summary::after { content: '−'; }
+.more-projects-grid { padding: 0 1.1rem 1.1rem; }
+.pcard-group { border-color: rgba(0, 229, 255, 0.45); background: linear-gradient(180deg, #f7fffe, var(--white)); }
 
 .pcard {
   display: flex;
@@ -866,6 +943,32 @@ kbd {
   color: var(--text-soft);
 }
 
+/* Behind the scenes */
+.bts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.bts-card {
+  padding: 1.2rem 1.25rem;
+  border: 1.5px solid rgba(244, 241, 232, 0.22);
+  border-radius: var(--radius);
+  background: rgba(244, 241, 232, 0.04);
+}
+.bts-card h3 {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--paper);
+}
+.bts-list, .bts-bullets { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.bts-list li { display: grid; gap: 0.15rem; }
+.bts-list strong { color: var(--cyan); font-size: 0.88rem; }
+.bts-list span, .bts-bullets li, .bts-audio { font-size: 0.84rem; line-height: 1.6; color: #d2dced; }
+.bts-bullets li { padding-left: 0.9rem; position: relative; }
+.bts-bullets li::before { content: '·'; position: absolute; left: 0; color: var(--coral); font-weight: 700; }
+.bts-audio { margin: 0 0 0.8rem; }
+.bts-source { margin-top: 0.9rem; font-size: 0.84rem; }
+.bts-source a { color: var(--cyan); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.noscript-email { margin-top: 0.5rem; font-size: 0.78rem; color: var(--text-soft); }
+
 /* Contact */
 
 .fv-contact-lead {
@@ -1057,7 +1160,8 @@ kbd {
   .skills-grid,
   .two-col,
   .contact-grid,
-  .proj-grid {
+  .proj-grid,
+  .bts-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .cert-list {

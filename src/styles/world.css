@@ -1338,6 +1338,17 @@ input[type='range']:focus-visible {
   color: var(--night-text);
 }
 
+.help-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+#btn-quality[data-quality='low'] {
+  opacity: 0.62;
+}
+
 /* --------------------------------------------------------------------------
    Responsive world UI
    -------------------------------------------------------------------------- */
@@ -1405,4 +1416,76 @@ body.fast-mode .modal-root {
   padding: 1rem;
   font-size: 0.85rem;
   color: var(--night-soft);
+}
+
+/* Achievements modal */
+.ach-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.55rem; }
+.ach-item {
+  display: grid;
+  grid-template-columns: 1.8rem 1fr auto;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.8rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(244,241,232,0.12);
+  background: rgba(244,241,232,0.03);
+}
+.ach-item.is-done { border-color: rgba(255,217,61,0.45); background: rgba(255,217,61,0.06); }
+.ach-mark { color: var(--amber); font-size: 1rem; line-height: 1.4; }
+.ach-text strong { display: block; color: var(--night-text); font-size: 0.92rem; }
+.ach-text span { display: block; color: var(--night-soft); font-size: 0.78rem; line-height: 1.45; margin-top: 0.15rem; }
+.ach-progress { font-family: var(--font-mono); font-size: 0.72rem; color: var(--night-soft); white-space: nowrap; }
+.ach-course { margin-top: 1rem; padding-top: 0.2rem; }
+.ach-course p { font-size: 0.86rem; line-height: 1.6; color: var(--night-soft); margin-top: 0.5rem; }
+.ach-best { color: var(--night-text) !important; }
+
+/* Behind-the-scenes modal */
+.bts-intro { margin-top: 0.7rem; font-size: 0.9rem; line-height: 1.65; color: var(--night-soft); }
+.bts-modal-list, .bts-modal-bullets { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.55rem; }
+.bts-modal-list li { display: grid; gap: 0.15rem; }
+.bts-modal-list strong { color: var(--cyan); font-size: 0.84rem; }
+.bts-modal-list span, .bts-modal-bullets li { font-size: 0.82rem; line-height: 1.6; color: var(--night-soft); }
+.bts-modal-bullets li { padding-left: 0.9rem; position: relative; }
+.bts-modal-bullets li::before { content: '·'; position: absolute; left: 0; color: var(--coral); font-weight: 700; }
+.bts-modal .bts-audio { font-size: 0.84rem; line-height: 1.65; color: var(--night-soft); margin-top: 0.55rem; }
+
+/* Stations menu footer actions */
+.stations-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(244,241,232,0.12);
+}
+
+/* HUD CV/Contact button */
+.btn-cv {
+  color: var(--night-text);
+  border-color: rgba(244,241,232,0.35);
+  background: rgba(11,16,32,0.35);
+  white-space: nowrap;
+}
+.btn-cv:hover { border-color: var(--cyan); color: var(--cyan); box-shadow: none; }
+
+/* Panel availability / citizenship */
+.about-availability {
+  margin-top: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #7ae7c7;
+}
+.about-citizenship {
+  margin-top: 0.35rem;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--night-soft);
+}
+.panel-project-short { font-size: 0.86rem; line-height: 1.6; color: var(--night-soft); }
+
+@media (max-width: 760px), (max-height: 560px) {
+  .btn-fast span { display: inline; }
+  .btn-fast { padding-inline: 0.75rem 0.9rem; font-size: 0.82rem; }
+  .btn-cv { padding-inline: 0.65rem; font-size: 0.76rem; }
 }

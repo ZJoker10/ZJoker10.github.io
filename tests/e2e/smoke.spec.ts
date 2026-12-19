@@ -74,6 +74,40 @@ test.describe('Fast view & first paint', () => {
     expect(errors).toEqual([]);
   });
 
+  test('content is single-sourced: pinned projects, hidden licence labels, email fallback and BTS', async ({
+    page,
+    request,
+  }) => {
+    const errors = collectErrors(page);
+    await page.goto('/cv/', { waitUntil: 'load' });
+
+    // Six pinned featured cards, FleetOps grouped, the rest behind a disclosure.
+    await expect(page.locator('#projects > .fv-wrap > .pcards > .pcard')).toHaveCount(6);
+    await expect(page.locator('#project-ik-moe')).toBeVisible();
+    await expect(page.locator('#project-fleetops')).toContainText('3 repositories');
+    await expect(page.locator('details.more-projects summary')).toContainText('More projects (9)');
+    await expect(page.locator('#projects')).not.toContainText('No licence file');
+
+    // Behind-the-scenes section is present and links back to its permalink.
+    await expect(page.locator('.fv-secondary')).toHaveText(
+      'Italian & Egyptian citizen · Authorised to work in the EU, no visa sponsorship required',
+    );
+    await expect(page.locator('#behind-scenes .bts-card')).toHaveCount(4);
+    await expect(page.locator('#behind-scenes a[href="/cv/#behind-scenes"]')).toBeVisible();
+
+    // Runtime email assembly: raw HTML is obfuscated, JavaScript installs mailto.
+    const raw = await (await request.get('/cv/')).text();
+    expect(raw).not.toContain('zeyadwael464@gmail.com');
+    expect(raw).toContain('[at]');
+    await expect(page.locator('[data-email-link]').first()).toHaveAttribute(
+      'href',
+      'mailto:zeyadwael464@gmail.com',
+    );
+    await expect(page.locator('[data-email-text]').first()).toHaveText('zeyadwael464@gmail.com');
+
+    expect(errors).toEqual([]);
+  });
+
   test('in-place Fast view switch keeps state, updates URL, and returns to the world', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -172,7 +206,7 @@ test.describe('3D world & stations', () => {
     expect(new URL(page.url()).search).toBe('');
   });
 
-  test('stations menu (Q) lists all stations and opens one; help (H) and Esc work', async ({ page }) => {
+  test('stations menu (Q) lists all stations and opens one; help (?) and Esc work', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await waitForWorld(page);
 
@@ -197,13 +231,141 @@ test.describe('3D world & stations', () => {
     await page.keyboard.press('Escape');
     await expect(drawer).toHaveCount(0);
 
-    // Help modal.
-    await page.keyboard.press('KeyH');
+    // Help modal (opened with ? / Shift+Slash, since H is the horn in the world).
+    await page.keyboard.press('Shift+Slash');
     const help = page.locator('#modal-root .modal-card');
     await expect(help).toBeVisible();
     await expect(help).toContainText('How to explore');
+    await expect(help).toContainText('Arrow keys');
     await page.keyboard.press('Escape');
     await expect(page.locator('#modal-root .modal-card')).toHaveCount(0);
+  });
+
+  test('arrow keys move the rover exactly like WASD and Space jumps', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitForWorld(page);
+    const pos = () => page.evaluate(() => window.__zk!.player()!);
+    const moveWith = async (keys: string[], min = 0.5) => {
+      const from = await pos();
+      for (const k of keys) await page.keyboard.down(k);
+      await expect
+        .poll(async () => {
+          const p = await pos();
+          return Math.hypot(p.x - from.x, p.z - from.z);
+        }, { timeout: 8000 })
+        .toBeGreaterThan(min);
+      for (const k of keys) await page.keyboard.up(k);
+      const to = await pos();
+      return { dx: to.x - from.x, dz: to.z - from.z };
+    };
+
+    // Pin the rover to an open spot with a known camera angle.
+    await page.evaluate(() => window.__zk!.world()!.teleport(0, 10.4, true));
+    const w = await moveWith(['KeyW']);
+    expect(Math.hypot(w.dx, w.dz)).toBeGreaterThan(0.5);
+
+    // Reset and repeat with ArrowUp: same direction as W.
+    await page.evaluate(() => window.__zk!.world()!.teleport(0, 10.4, true));
+    await page.waitForTimeout(150);
+    const arrow = await moveWith(['ArrowUp']);
+    const lenW = Math.hypot(w.dx, w.dz);
+    const lenA = Math.hypot(arrow.dx, arrow.dz);
+    expect(w.dx / lenW).toBeCloseTo(arrow.dx / lenA, 1);
+    expect(w.dz / lenW).toBeCloseTo(arrow.dz / lenA, 1);
+
+    // Combined arrows mirror W+D: forward is -Z, right is +X at this camera angle.
+    await page.evaluate(() => window.__zk!.world()!.teleport(0, 10.4, true));
+    await page.waitForTimeout(150);
+    const diag = await moveWith(['ArrowUp', 'ArrowRight'], 1.2);
+    expect(diag.dz).toBeLessThan(-0.4);
+    expect(diag.dx).toBeGreaterThan(0.4);
+
+    // Jump leaves the ground and lands back on it.
+    await page.evaluate(() => window.__zk!.world()!.teleport(0, 10.4, true));
+    await page.keyboard.press('Space');
+    await expect.poll(() => page.evaluate(() => window.__zk!.world()!.playerState().y), { timeout: 3000 }).toBeGreaterThan(0.1);
+    await expect.poll(() => page.evaluate(() => window.__zk!.world()!.playerState().grounded), { timeout: 5000 }).toBe(true);
+
+    // R respawns at the nearest safe spawn.
+    await page.evaluate(() => window.__zk!.world()!.teleport(-21, 7.5, true));
+    const before = await pos();
+    await page.keyboard.press('KeyR');
+    await expect.poll(async () => (await pos()).x, { timeout: 3000 }).not.toBe(before.x);
+    const respawned = await pos();
+    // Closest safe spawn to Control Rig approach is (-13, 7.5).
+    expect(Math.hypot(respawned.x + 13, respawned.z - 7.5)).toBeLessThan(0.5);
+  });
+
+  test('sound is off by default, L toggles and persists, and AudioContext never starts before a gesture', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __acCount?: number; AudioContext?: typeof AudioContext };
+      w.__acCount = 0;
+      const Orig = window.AudioContext;
+      if (Orig) {
+        class CountingAudioContext extends Orig {
+          constructor(...args: ConstructorParameters<typeof AudioContext>) {
+            super(...args);
+            w.__acCount = (w.__acCount ?? 0) + 1;
+          }
+        }
+        window.AudioContext = CountingAudioContext as unknown as typeof AudioContext;
+      }
+    });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitForWorld(page);
+    const sound = page.locator('#btn-sound');
+    await expect(sound).toHaveAttribute('aria-pressed', 'false');
+    await expect(sound).toHaveAttribute('title', /\(L\)/);
+    // No AudioContext on load, even after rendering starts.
+    expect(await page.evaluate(() => (window as unknown as { __acCount: number }).__acCount)).toBe(0);
+
+    await page.keyboard.press('KeyL');
+    await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => localStorage.getItem('zk-sound-v1'))).toBe('on');
+    expect(await page.evaluate(() => (window as unknown as { __acCount: number }).__acCount)).toBeGreaterThanOrEqual(1);
+
+    // Reload with the remembered preference: UI says on, but no context until a gesture.
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await waitForWorld(page);
+    await expect(page.locator('#btn-sound')).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => (window as unknown as { __acCount: number }).__acCount)).toBe(0);
+    await page.mouse.click(700, 500);
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __acCount: number }).__acCount)).toBeGreaterThanOrEqual(1);
+
+    // Mute again and confirm persistence off (and L still works after unlock).
+    await page.keyboard.press('KeyL');
+    await expect(page.locator('#btn-sound')).toHaveAttribute('aria-pressed', 'false');
+    expect(await page.evaluate(() => localStorage.getItem('zk-sound-v1'))).toBe('off');
+  });
+
+  test('quality toggle switches presets, persists, and Reset objects restores props', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitForWorld(page);
+    const btn = page.locator('#btn-quality');
+    await expect(btn).toHaveAttribute('data-quality', 'high');
+    const allProps = await page.evaluate(() => window.__zk!.world()!.propStates().length);
+    const highProps = await page.evaluate(() => window.__zk!.world()!.propStates().filter((p) => p.enabled).length);
+    expect(highProps).toBeGreaterThanOrEqual(14);
+    expect(highProps).toBe(allProps);
+
+    await btn.click();
+    await expect(btn).toHaveAttribute('data-quality', 'low');
+    const lowEnabled = await page.evaluate(() => window.__zk!.world()!.propStates().filter((p) => p.enabled).length);
+    expect(lowEnabled).toBe(7);
+    expect(await page.evaluate(() => localStorage.getItem('zk-quality-v1'))).toBe('low');
+
+    await page.keyboard.press('KeyP');
+    await expect(btn).toHaveAttribute('data-quality', 'high');
+    expect(await page.evaluate(() => localStorage.getItem('zk-quality-v1'))).toBe('high');
+
+    // Reset objects restores every prop to its authored rest position.
+    await page.evaluate(() => window.__zk!.world()!.resetObjects());
+    const props = await page.evaluate(() => window.__zk!.world()!.propStates());
+    const crate = props.find((p) => p.kind === 'crate')!;
+    expect(crate.x).toBeCloseTo(3.4, 1);
+    expect(crate.z).toBeCloseTo(2.8, 1);
+    const kinds = new Set(props.map((p) => p.kind));
+    expect([...kinds].sort()).toEqual(['barrel', 'cone', 'crate', 'part']);
   });
 
   test('every station can be opened via deep link and shows its projects', async ({ page }) => {
@@ -381,5 +543,109 @@ test.describe('Fallbacks, mobile & reduced motion', () => {
     const og = await request.get('/og/og.png');
     expect(og.status()).toBe(200);
     expect(og.headers()['content-type']).toContain('image/png');
+  });
+});
+
+test.describe('Achievements, progress & timed course', () => {
+  test('achievements modal lists local progress and reset clears every key', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitForWorld(page);
+
+    // Recorded on station open and explainer open.
+    await page.goto('/?station=control-rig', { waitUntil: 'domcontentloaded' });
+    await waitForWorld(page);
+    await expect(page.locator('#drawer-root .drawer')).toBeVisible();
+    const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('zk-achievements-v1') ?? '{}'));
+    expect(progress.stations).toContain('control-rig');
+    await page.locator('#drawer-root #tool-open-btn').click();
+    await expect(page.locator('#drawer-root .tool-explainer')).toBeVisible({ timeout: 20_000 });
+    const afterTool = await page.evaluate(() => JSON.parse(localStorage.getItem('zk-achievements-v1') ?? '{}'));
+    expect(afterTool.explainers).toContain('trajectory');
+
+    // HUD button and stations menu both open the same modal.
+    await page.keyboard.press('Escape');
+    await page.locator('#btn-achievements').click();
+    const modal = page.locator('#modal-root .achievements-card');
+    await expect(modal).toBeVisible();
+    await expect(modal.locator('.ach-item')).toHaveCount(4);
+    await expect(modal).toContainText('No time yet');
+    await page.keyboard.press('Escape');
+
+    await page.locator('#btn-stations').click();
+    await page.locator('#stations-menu [data-ui-action="achievements"]').click();
+    await expect(page.locator('#modal-root .achievements-card')).toBeVisible();
+    await page.locator('#ach-reset').click();
+    for (const key of ['zk-achievements-v1', 'zk-gears-v1', 'zk-course-best-v1']) {
+      expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBeNull();
+    }
+    expect(await page.evaluate(() => window.__zk!.world()!.gearStats().count)).toBe(0);
+    await expect(page.locator('#gear-count')).toHaveText(/0\/5/);
+    await page.keyboard.press('Escape');
+    expect(errors).toEqual([]);
+  });
+
+  test('behind the scenes panel is reachable from the stations menu', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitForWorld(page);
+    await page.locator('#btn-stations').click();
+    await page.locator('#stations-menu [data-ui-action="behind-scenes"]').click();
+    const modal = page.locator('#modal-root .bts-modal');
+    await expect(modal).toBeVisible();
+    await expect(modal).toContainText('Behind the scenes');
+    await expect(modal).toContainText('Procedural parts');
+    await expect(modal).toContainText('Web Audio API');
+    await expect(modal.locator('a[href="/cv/#behind-scenes"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(modal).toHaveCount(0);
+  });
+
+  test('timed course starts, advances through gates, records a local best time', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitForWorld(page);
+    const status = () => page.evaluate(() => window.__zk!.world()!.courseStatus());
+    const hop = async (x: number, z: number, expectedCheckpoint?: number) => {
+      await page.evaluate(([cx, cz]) => window.__zk!.world()!.teleport(cx, cz, true), [x, z]);
+      if (expectedCheckpoint !== undefined) {
+        await expect.poll(async () => (await status()).checkpoint, { timeout: 4000 }).toBe(expectedCheckpoint);
+      } else {
+        await page.waitForTimeout(180);
+      }
+    };
+
+    expect((await status()).mode).toBe('idle');
+    await hop(0, 0);
+    await hop(8, 8.5);
+    await expect.poll(async () => (await status()).mode).toBe('running');
+    await hop(-12, 12, 1);
+    await hop(-13, -7, 2);
+    await hop(0, -15, 3);
+    await hop(13, -7, 4);
+    await hop(14, 11, 5);
+    await hop(0, 0);
+    await hop(8, 8.5);
+    await expect.poll(async () => (await status()).mode).toBe('idle');
+    const best = await page.evaluate(() => localStorage.getItem('zk-course-best-v1'));
+    expect(Number(best)).toBeGreaterThan(0);
+    const progress = await page.evaluate(() => JSON.parse(localStorage.getItem('zk-achievements-v1') ?? '{}'));
+    expect(progress.challengeTried).toBe(true);
+
+    await page.locator('#btn-achievements').click();
+    await expect(page.locator('#modal-root .achievements-card')).toContainText(/Best time:\s*\d+:\d+\.\d/);
+    await page.keyboard.press('Escape');
+  });
+});
+
+test.describe('World HUD affordances', () => {
+  test('CV / Contact stays visible and keyboard-focusable', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitForWorld(page);
+    const cv = page.locator('#btn-cv');
+    await expect(cv).toBeVisible();
+    await expect(cv).toHaveAttribute('href', '/cv/#contact');
+    await cv.focus();
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('btn-cv');
+    expect(errors).toEqual([]);
   });
 });

@@ -28,6 +28,8 @@ export function icon(name: string, size = 18): string {
     mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/>',
     code: '<path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/>',
     pin: '<path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+    quality: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
   };
   return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name] ?? ''}</svg>`;
 }
@@ -38,6 +40,24 @@ function stationOf(p: Profile, slug: string | null): Station | undefined {
 
 function projectList(p: Profile, slugs: string[]): Project[] {
   return slugs.map((s) => p.projects.find((x) => x.slug === s)).filter(Boolean) as Project[];
+}
+
+function citizenshipLine(citizenships: string[], workAuthorization: string): string {
+  const labels: Record<string, string> = { Italy: 'Italian', Egypt: 'Egyptian' };
+  const names = citizenships.map((c) => labels[c] ?? c);
+  const citizenWord = names.length === 2 ? 'citizen' : 'citizens';
+  const hasItaly = citizenships.includes('Italy');
+  const auth =
+    hasItaly && /no visa sponsorship required/i.test(workAuthorization)
+      ? 'Authorised to work in the EU, no visa sponsorship required'
+      : workAuthorization;
+  return `${names.join(' & ')} ${citizenWord} · ${auth}`;
+}
+
+/** Licence badge text; empty or "No licence file" is hidden rather than shown as a negative label. */
+function licenseText(license: string): string {
+  const trimmed = license.trim();
+  return trimmed === 'No licence file' ? '' : trimmed;
 }
 
 /* ------------------------------------------------------------------ */
@@ -51,21 +71,29 @@ export interface FastViewOpts {
 export function renderFastView(p: Profile, opts: FastViewOpts): string {
   const per = p.personal;
   const cvs = p.education;
-  const projects = p.projects.filter((x) => x.featured);
   const stationName = (slug: string | null) => stationOf(p, slug)?.name ?? 'Project';
   const langLine = per.languages.map((l) => `${l.name} (${l.level.split(' — ')[0]})`).join(' · ');
+  const layout = p.featuredLayout;
+  const groupById = new Map(layout.groups.map((g) => [g.id, g]));
+  const projectBySlug = new Map(p.projects.map((pr) => [pr.slug, pr]));
+  const pinnedSlugs = new Set<string>(layout.groups.flatMap((g) => g.slugs));
+  for (const id of layout.order) {
+    if (projectBySlug.has(id)) pinnedSlugs.add(id);
+  }
+  const moreProjects = p.projects.filter((pr) => !pinnedSlugs.has(pr.slug));
+  const featuredCount = layout.order.length;
 
   const enterBtn = opts.standalone
     ? `<a class="btn btn-primary btn-sm" href="/">Enter 3D world ${icon('arrow', 16)}</a>`
     : `<button class="btn btn-primary btn-sm" type="button" data-action="enter-world">Enter 3D world ${icon('arrow', 16)}</button>`;
 
-  const projectCards = projects
-    .map(
-      (pr) => `
+  const projectCardHtml = (pr: Project): string => {
+    const lic = licenseText(pr.license);
+    return `
       <article class="pcard" id="project-${esc(pr.slug)}" aria-labelledby="pc-${esc(pr.slug)}">
         <div class="pcard-top">
           <p class="eyebrow eyebrow-sm">${esc(stationName(pr.station))}</p>
-          <span class="lic">${esc(pr.license)}</span>
+          ${lic ? `<span class="lic">${esc(lic)}</span>` : ''}
         </div>
         <h3 id="pc-${esc(pr.slug)}"><a href="/projects/${esc(pr.slug)}/">${esc(pr.title)}</a></h3>
         <p class="pcard-short">${esc(pr.short)}</p>
@@ -82,13 +110,58 @@ export function renderFastView(p: Profile, opts: FastViewOpts): string {
           <a href="${esc(pr.links.repo)}" target="_blank" rel="noopener noreferrer" data-gc="contact-github" data-gc-title="Repo: ${esc(pr.slug)}">Repository ${icon('external', 14)}</a>
           ${
             pr.links.demo
-              ? `<a href="${esc(pr.links.demo)}" target="_blank" rel="noopener noreferrer" data-gc="demo-click" data-gc-title="Demo: ${esc(pr.slug)}">Live demo ${icon('external', 14)}</a>`
+              ? `<a href="${esc(pr.links.demo)}" target="_blank" rel="noopener noreferrer">Live demo ${icon('external', 14)}</a>`
               : ''
           }
         </div>
-      </article>`,
-    )
+      </article>`;
+  };
+
+  const groupCardHtml = (g: (typeof layout.groups)[number]): string => `
+      <article class="pcard pcard-group" id="project-${esc(g.id)}" aria-labelledby="pc-${esc(g.id)}">
+        <div class="pcard-top">
+          <p class="eyebrow eyebrow-sm">${esc(stationName(projectBySlug.get(g.slugs[0] ?? '')?.station ?? null))} · ${g.slugs.length} repositories</p>
+          <span class="lic">Group</span>
+        </div>
+        <h3 id="pc-${esc(g.id)}">${esc(g.title)}</h3>
+        <p class="pcard-short">${esc(g.short)}</p>
+        ${
+          g.results.length
+            ? `<ul class="metrics" aria-label="Results">${g.results
+                .map((r) => `<li><strong>${esc(r.value)}</strong><span>${esc(r.label)}</span></li>`)
+                .join('')}</ul>`
+            : ''
+        }
+        <ul class="tags" aria-label="Stack">${g.stack.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        <div class="pcard-links">
+          ${g.slugs
+            .map((slug) => projectBySlug.get(slug))
+            .filter((x): x is Project => Boolean(x))
+            .map(
+              (pr) =>
+                `<a href="/projects/${esc(pr.slug)}/">${esc(pr.title)} ${icon('arrow', 14)}</a>`,
+            )
+            .join('')}
+          ${g.links
+            .map(
+              (l) =>
+                `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" data-gc="contact-github" data-gc-title="Repo: ${esc(l.label)}">${esc(l.label)} ${icon('external', 14)}</a>`,
+            )
+            .join('')}
+        </div>
+      </article>`;
+
+  const projectCards = layout.order
+    .map((id) => {
+      const group = groupById.get(id);
+      if (group) return groupCardHtml(group);
+      const pr = projectBySlug.get(id);
+      return pr ? projectCardHtml(pr) : '';
+    })
+    .filter(Boolean)
     .join('\n');
+
+  const moreCards = moreProjects.map(projectCardHtml).join('\n');
 
   const expItems = p.experience
     .map(
@@ -144,6 +217,7 @@ export function renderFastView(p: Profile, opts: FastViewOpts): string {
       <a href="#projects">Projects</a>
       <a href="#skills">Skills</a>
       <a href="#experience">Experience</a>
+      <a href="#behind-scenes">Behind the scenes</a>
       <a href="#contact">Contact</a>
     </nav>
     <div class="fv-top-actions">
@@ -157,15 +231,15 @@ export function renderFastView(p: Profile, opts: FastViewOpts): string {
       <div class="fv-wrap">
         <p class="eyebrow">${esc(per.headline)} · ${esc(per.location)}</p>
         <h1 id="fv-h1">${esc(per.name)}</h1>
+        <p class="fv-availability">${esc(per.availability)}</p>
         <p class="fv-lead">${esc(per.subheadline)}</p>
         <p class="fv-summary">${esc(per.summary)}</p>
+        <p class="fv-secondary">${esc(citizenshipLine(per.citizenships, per.workAuthorization))}</p>
         <ul class="fv-chips" aria-label="Key facts">
-          <li class="chip chip-cyan">Citizenship: ${esc(per.citizenships.join(', '))}</li>
-          <li class="chip chip-amber">${esc(per.workAuthorization)}</li>
           <li class="chip">Languages: ${esc(langLine)}</li>
         </ul>
         <div class="fv-cta">
-          <a class="btn btn-dark" href="mailto:${esc(per.email)}" data-gc="contact-email" data-gc-title="Email (hero)">${icon('mail', 18)} Email me</a>
+          <a class="btn btn-dark" href="#" data-email-link data-gc="contact-email" data-gc-title="Email (hero)">${icon('mail', 18)} Email me</a>
           <a class="btn btn-outline" href="${esc(p.cv.file)}" download data-gc="cv-download" data-gc-title="CV download (hero)">${icon('download', 18)} ${esc(p.cv.label)} <span class="btn-meta">${esc(p.cv.meta)}</span></a>
           <a class="btn btn-outline" href="${esc(per.github)}" target="_blank" rel="noopener noreferrer" data-gc="contact-github" data-gc-title="GitHub (hero)">GitHub ${icon('external', 16)}</a>
           <a class="btn btn-outline" href="${esc(per.linkedin)}" target="_blank" rel="noopener noreferrer" data-gc="contact-linkedin" data-gc-title="LinkedIn (hero)">LinkedIn ${icon('external', 16)}</a>
@@ -183,11 +257,17 @@ export function renderFastView(p: Profile, opts: FastViewOpts): string {
             <p class="eyebrow eyebrow-sm">Portfolio</p>
             <h2 id="h-projects">Selected projects</h2>
           </div>
-          <p class="section-note">Every number below is reported in the linked repository. ${projects.length} featured builds; more context in each project page.</p>
+          <p class="section-note">Every number below is reported in the linked repository. ${featuredCount} featured builds; more context on each project page.</p>
         </div>
         <div class="pcards">
 ${projectCards}
         </div>
+        <details class="more-projects">
+          <summary>More projects (${moreProjects.length})</summary>
+          <div class="pcards more-projects-grid">
+${moreCards}
+          </div>
+        </details>
       </div>
     </section>
 
@@ -240,8 +320,8 @@ ${eduItems}
         <h2 id="h-contact">Contact</h2>
         <p class="fv-contact-lead">${esc(per.availability)}</p>
         <div class="contact-grid">
-          <a class="contact-card" href="mailto:${esc(per.email)}" data-gc="contact-email" data-gc-title="Email (contact)">
-            <span class="contact-k">Email</span><span class="contact-v">${esc(per.email)}</span>
+          <a class="contact-card" href="#" data-email-link data-gc="contact-email" data-gc-title="Email (contact)">
+            <span class="contact-k">Email</span><span class="contact-v" data-email-text>zeyadwael464 [at] gmail [dot] com</span>
           </a>
           <a class="contact-card" href="${esc(per.github)}" target="_blank" rel="noopener noreferrer" data-gc="contact-github" data-gc-title="GitHub (contact)">
             <span class="contact-k">GitHub</span><span class="contact-v">github.com/${esc(per.githubHandle)}</span>
@@ -253,7 +333,39 @@ ${eduItems}
             <span class="contact-k">Curriculum vitae</span><span class="contact-v">${esc(p.cv.label)} (${esc(p.cv.meta)})</span>
           </a>
         </div>
-        <p class="privacy">No cookies and no tracking. This site uses cookieless GoatCounter analytics to count page views and a few clicks — such as CV downloads — aggregated, never sold or shared. <a href="#about">Back to top ↑</a></p>
+        <p class="privacy">No cookies and no tracking. This site uses cookieless GoatCounter analytics to count page views and a few clicks — such as CV downloads — aggregated, never sold or shared. <a href="#top">Back to top ↑</a></p>
+        <noscript><p class="noscript-email">Email (copy manually): <code>zeyadwael464 [at] gmail [dot] com</code></p></noscript>
+      </div>
+    </section>
+    <section class="fv-section fv-section-alt" id="behind-scenes" aria-labelledby="h-behind">
+      <div class="fv-wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow eyebrow-sm">How this site is made</p>
+            <h2 id="h-behind">Behind the scenes</h2>
+          </div>
+          <p class="section-note">${esc(p.behindTheScenes.intro)}</p>
+        </div>
+        <div class="bts-grid">
+          <section class="bts-card" aria-label="Stack">
+            <h3>Stack</h3>
+            <ul class="bts-list">${p.behindTheScenes.stack.map((s) => `<li><strong>${esc(s.name)}</strong><span>${esc(s.role)}</span></li>`).join('')}</ul>
+          </section>
+          <section class="bts-card" aria-label="Procedural parts">
+            <h3>Procedural parts</h3>
+            <ul class="bts-bullets">${p.behindTheScenes.procedural.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+          </section>
+          <section class="bts-card" aria-label="Performance handling">
+            <h3>Performance &amp; accessibility</h3>
+            <ul class="bts-bullets">${p.behindTheScenes.performance.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+          </section>
+          <section class="bts-card" aria-label="Audio and credits">
+            <h3>Audio &amp; credits</h3>
+            <p class="bts-audio">${esc(p.behindTheScenes.audio)}</p>
+            <ul class="bts-bullets">${p.behindTheScenes.credits.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+            <p class="bts-source"><a href="${esc(p.meta.repo)}" target="_blank" rel="noopener noreferrer" data-gc="contact-github" data-gc-title="Site source (Behind the scenes)">Read the source on GitHub ${icon('external', 14)}</a> · <a href="/cv/#behind-scenes">Permalink to this section</a></p>
+          </section>
+        </div>
       </div>
     </section>
   </main>
@@ -261,7 +373,7 @@ ${eduItems}
   <footer class="fv-footer">
     <div class="fv-wrap fv-footer-row">
       <p>© ${esc(p.meta.updated.slice(0, 4))} ${esc(per.name)} · ${esc(per.location)}</p>
-      <p>Built with Three.js, Rapier and GSAP · <a href="${esc(p.meta.repo)}" target="_blank" rel="noopener noreferrer" data-gc="contact-github" data-gc-title="Site source">Source</a> · <a href="${esc(p.meta.siteUrl)}/">3D world</a>${opts.standalone ? '' : ' · <a href="/cv/">Fast view URL</a>'}</p>
+      <p>Built with Three.js, Rapier and Web Audio · <a href="${esc(p.meta.repo)}" target="_blank" rel="noopener noreferrer" data-gc="contact-github" data-gc-title="Site source">Source</a> · <a href="${esc(p.meta.siteUrl)}/">3D world</a>${opts.standalone ? '' : ' · <a href="/cv/">Fast view URL</a>'}</p>
     </div>
   </footer>
 </div>`;
@@ -289,6 +401,9 @@ export function headMeta(p: Profile, o: { title: string; description: string; pa
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="${esc(p.personal.name)}" />
     <meta property="og:title" content="${esc(o.title)}" />
@@ -297,7 +412,7 @@ export function headMeta(p: Profile, o: { title: string; description: string; pa
     <meta property="og:image" content="${esc(image)}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="${esc(o.title)} — ${esc(p.personal.headline)}" />
+    <meta property="og:image:alt" content="${esc(p.personal.name)} — ${esc(p.personal.headline)} portfolio preview" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(o.title)}" />
     <meta name="twitter:description" content="${esc(o.description)}" />
@@ -313,7 +428,6 @@ export function personJsonLd(p: Profile): string {
     url: `${origin(p)}/`,
     jobTitle: per.headline,
     description: per.summary,
-    email: `mailto:${per.email}`,
     address: { '@type': 'PostalAddress', addressLocality: 'Rome', addressCountry: 'IT' },
     sameAs: [per.github, per.linkedin],
     knowsLanguage: ['ar', 'en', 'it'],
@@ -331,7 +445,7 @@ export function renderFastPage(p: Profile): string {
   return `<!doctype html>
 <html lang="en">
   <head>
-    ${headMeta(p, { title: `${p.personal.name} — ${p.personal.headline} · Fast view`, description: p.meta.description, path: '/cv/' })}
+    ${headMeta(p, { title: p.meta.title, description: p.meta.description, path: '/cv/' })}
     ${personJsonLd(p)}
   </head>
   <body class="fv-body">
@@ -392,7 +506,7 @@ export function renderProjectPage(p: Profile, pr: Project): string {
           <p class="fv-lead">${esc(pr.short)}</p>
           <div class="fv-cta">
             <a class="btn btn-dark" href="${esc(pr.links.repo)}" target="_blank" rel="noopener noreferrer" data-gc="contact-github" data-gc-title="Repo: ${esc(pr.slug)}">Repository ${icon('external', 16)}</a>
-            ${pr.links.demo ? `<a class="btn btn-outline" href="${esc(pr.links.demo)}" target="_blank" rel="noopener noreferrer" data-gc="demo-click" data-gc-title="Demo: ${esc(pr.slug)}">Live demo ${icon('external', 16)}</a>` : ''}
+            ${pr.links.demo ? `<a class="btn btn-outline" href="${esc(pr.links.demo)}" target="_blank" rel="noopener noreferrer">Live demo ${icon('external', 16)}</a>` : ''}
             ${st ? `<a class="btn btn-outline" href="/?station=${esc(st.slug)}#station">Explore station in 3D ${icon('arrow', 16)}</a>` : ''}
           </div>
 
@@ -402,7 +516,7 @@ export function renderProjectPage(p: Profile, pr: Project): string {
               <p class="proj-summary">${esc(pr.summary)}</p>
               <h2>Stack</h2>
               <ul class="tags tags-lg">${pr.stack.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-              <p class="note">Licence: ${esc(pr.license)}.</p>
+              ${licenseText(pr.license) ? `<p class="note">Licence: ${esc(pr.license)}.</p>` : ''}
             </section>
             <aside aria-labelledby="proj-numbers">
               <h2 id="proj-numbers">Numbers</h2>
@@ -479,11 +593,14 @@ export function renderWorldPage(p: Profile): string {
         <span class="brand-text"><strong>${esc(per.name)}</strong><small>${esc(per.headline)}</small></span>
       </a>
       <div class="hud-actions">
-        <button type="button" class="btn btn-primary btn-fast" id="btn-fast" data-action="fast-view" data-gc="fast-view-toggle" data-gc-title="Fast view from world" aria-label="Fast view">${icon('bolt', 17)}<span>Fast view</span></button>
+        <button type="button" class="btn btn-primary btn-fast" id="btn-fast" data-action="fast-view" data-gc="fast-view-toggle" data-gc-title="Fast view from world" title="Fast view (F)" aria-label="Fast view (F)">${icon('bolt', 17)}<span>Fast view</span></button>
+        <a class="btn btn-outline btn-sm btn-cv" id="btn-cv" href="/cv/#contact" data-gc="fast-view-toggle" data-gc-title="CV / Contact">CV / Contact</a>
+        <button type="button" class="btn btn-icon" id="btn-achievements" title="Achievements & challenge" aria-label="Achievements and challenge">${icon('trophy')}</button>
         <button type="button" class="btn btn-icon" id="btn-stations" aria-haspopup="dialog" aria-controls="stations-menu" title="Stations (Q)" aria-label="Stations menu">${icon('stations')}</button>
         <button type="button" class="btn btn-icon" id="btn-theme" aria-pressed="false" title="Night mode (N)" aria-label="Switch to night mode">${icon('moon')}</button>
-        <button type="button" class="btn btn-icon" id="btn-sound" aria-pressed="false" title="Sound on (O)" aria-label="Turn sound on">${icon('mute')}</button>
-        <button type="button" class="btn btn-icon" id="btn-help" title="Controls (H)" aria-label="Controls help">${icon('help')}</button>
+        <button type="button" class="btn btn-icon" id="btn-sound" aria-pressed="false" title="Sound on (L)" aria-label="Turn sound on">${icon('mute')}</button>
+        <button type="button" class="btn btn-icon" id="btn-quality" aria-pressed="true" title="Graphics quality: high (P)" aria-label="Graphics quality: high" data-quality="high">${icon('quality')}</button>
+        <button type="button" class="btn btn-icon" id="btn-help" title="Controls (?)" aria-label="Controls help">${icon('help')}</button>
       </div>
     </header>
 
@@ -497,12 +614,16 @@ export function renderWorldPage(p: Profile): string {
     </div>
 
     <p class="hud hud-hint" id="hud-hint" hidden>
-      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive</span>
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>←↑↓→</kbd> drive</span>
       <span><kbd>drag</kbd> look</span>
       <span><kbd>E</kbd> open</span>
       <span><kbd>Shift</kbd> boost</span>
+      <span><kbd>Space</kbd> jump</span>
+      <span><kbd>H</kbd> honk</span>
+      <span><kbd>R</kbd> respawn</span>
       <span><kbd>Q</kbd> stations</span>
       <span><kbd>N</kbd> day/night</span>
+      <span><kbd>L</kbd> sound</span>
       <span><kbd>M</kbd> map</span>
       <span><kbd>F</kbd> fast view</span>
     </p>
@@ -529,6 +650,11 @@ export function renderWorldPage(p: Profile): string {
         <ul class="station-list">
 ${stationButtons}
         </ul>
+        <div class="stations-foot">
+          <button type="button" class="btn btn-outline btn-sm" data-ui-action="achievements">${icon('trophy', 15)} Achievements &amp; challenge</button>
+          <button type="button" class="btn btn-outline btn-sm" data-ui-action="behind-scenes">Behind the scenes</button>
+          <a class="btn btn-outline btn-sm" href="/cv/#contact" data-gc="fast-view-toggle" data-gc-title="Contact / CV from stations menu">CV / Contact ${icon('arrow', 14)}</a>
+        </div>
       </div>
     </div>
 
@@ -540,6 +666,7 @@ ${stationButtons}
       <div class="noscript-card">
         <h1>${esc(per.name)} — ${esc(per.headline)}</h1>
         <p>${esc(per.summary)}</p>
+        <p>Email (copy manually): <code>zeyadwael464 [at] gmail [dot] com</code></p>
         <p>The 3D world needs JavaScript. Read the full portfolio in <a href="/cv/">Fast view</a>.</p>
       </div>
     </noscript>

@@ -32,9 +32,9 @@ Older tailored CVs in `~/CVs_Tailored/` and `Z:\Cv & Linkedin\` disagree with `C
 | LinkedIn | linkedin.com/in/zeyadkandil | `USER` (2026-12-19), `CV4` |
 | GitHub | github.com/ZJoker10 | `CV4`, `GHAPI` |
 | Citizenships | Italy, Egypt | `USER` (2026-12-19). Older ESA-tailored CV also said "Italian citizen". |
-| EU work eligibility | Authorised to work in the EU — Italian citizen, no visa sponsorship required | `USER` (2026-12-19) |
+| EU work eligibility | “Authorised to work in the EU, no visa sponsorship required” (citizenship appears separately in the subtle line) | `USER` (2026-12-19) |
 | Languages | Arabic native · English C1 · Italian A2 | `CV4` (v4 says A2; older CVs said B2 — superseded) |
-| Summary | derived nearly verbatim from `CV4` PROFESSIONAL SUMMARY | `CV4` |
+| Summary | Leads with ROS 2 trajectory control (143 tests / 6 suites), 1 kHz rehab exoskeleton control, 0.8841 test IoU WHU, explainable MoE IK matching the single-MLP baseline (1.39 vs 1.40 rad), and the FleetOps Java/FastAPI/Docker+Ansible stack; education and languages follow | `CV4`, `GHREADME` (`trajectory-control-ros2`, `rehab-exoskeleton`, `remote-sensing-segmentation`, `ik_moe`, `fleetops-*`), `https://raw.githubusercontent.com/ZJoker10/ik_moe/main/README.md` fetched 2026-12-19 |
 | Focus areas | ML for perception, inverse kinematics, motion control, remote sensing | `PROFILE` (`self.focus`) |
 | Availability | "Open to internships and graduate roles…" | `USER` picked email-only contact and portfolio purpose; phrasing is a presentation of `CV4`'s job-seeking context — **edit if inaccurate** |
 | Driving licence (B) | present in `CV4`; intentionally not displayed on the site | `CV4` |
@@ -74,6 +74,21 @@ All entries copied from `CV4` → COURSES & CERTIFICATIONS. Nothing added.
   Java 21 / Spring Boot, ONNX Runtime, Ansible, MQTT, Prometheus, Grafana, Loki (from `fleetops-*` repos' `GHREADME`/`GHAPI`),
   semantic segmentation, vision transformers, CNNs (from remote-sensing repos).
 
+### Skills audit (read-only; no entries deleted)
+
+| Skill | Evidence | Recommendation |
+|---|---|---|
+| C++, Python, Embedded C, GLSL | `CV4` → Programming: C++, Python, Embedded C, GLSL; Embedded C also fits `rehab-exoskeleton` (`GHREADME`) | Keep |
+| ROS 2 (Jazzy), kinematics & DH, trajectory planning, real-time control | `CV4` + `trajectory-control-ros2`, `ik-arm-ros2`, `rehab-exoskeleton` (`GHREADME`) | Keep |
+| MuJoCo | `ik_moe`, `learned-tracking` (`GHREADME`) | Keep |
+| Three.js, WebGL, JavaScript | `PROFILE` stack + `drone-lab-v2`, `interactive-space-exploration`, this site | Keep |
+| PyTorch, scikit-learn, NumPy, OpenCV, CNNs, semantic segmentation | `CV4` + `remote-sensing-segmentation`, `distilml` (`GHREADME`) | Keep |
+| Vision transformers | `satellite-building-segmentation` → SatMAE++ ViT-L (`GHREADME`) | Keep |
+| MATLAB, Simulink, SolidWorks, TIA Portal, IO Factory, PLC programming | `CV4` → IT & Technical Skills / engineering tools | Keep |
+| Docker, FastAPI, Linux, WSL2, Git, GitHub Actions | `CV4` and/or `PROFILE`; GitHub Actions from CI config in `GHREADME` | Keep |
+| Java 21 / Spring Boot, ONNX Runtime, Ansible, MQTT, Prometheus, Grafana, Loki | `fleetops-*` repositories (`GHREADME`/`GHAPI`) | Keep |
+| **Go** | `PROFILE` stack/languages only; not in `CV4` and no reviewed repository README shows Go as a primary implementation language | **TODO(confirm)** — keep only if Zeyad confirms current confidence; otherwise remove from `skills[]`. Nothing deleted yet. |
+
 ## Stations (`stations`)
 
 Authored for this site by the assistant from the project clusters; each station's `projects` list
@@ -83,7 +98,9 @@ references slugs in `projects`. Zone names are presentation copy. Confirmed as p
 
 All project facts (`summary`, `results`, `stack`, `license`, links) come from each repository's
 `README.md` (`GHREADME`) and the GitHub API metadata (`GHAPI`, fetched 2026-12-19). Licence column
-comes from the GitHub API `license` field: `MIT` or "No licence file".
+comes from the GitHub API `license` field (`MIT` or "No licence file"); the negative "No licence file"
+label is hidden in rendered cards for `ik_moe`, `ik_sim`, `vark-check` and `failure-mode-atlas` until
+Zeyad supplies the actual licence — their `content/profile.json` values are blank placeholders, not new facts.
 
 | Slug | Repo | Key numbers (verbatim from README) |
 |---|---|---|
@@ -128,16 +145,26 @@ projects. The profile README lists a few of these; they can be added later if ma
   `ros2_ws/src/trajectory_control` (MIT, Zeyad Kandil); it is an illustrative in-browser
   implementation, not the compiled C++ node.
 
+## Site metadata (`featuredLayout`, `behindTheScenes`)
+
+- `featuredLayout` is a presentation decision, not a factual claim: six pinned cards (`ik-moe`, `trajectory-control-ros2`, `learned-tracking`, `remote-sensing-segmentation`, `rehab-exoskeleton`, FleetOps group) and nine projects under “More projects”. Grouping FleetOps follows its three public repositories (`GHREADME`).
+- `behindTheScenes` describes the implementation in this repository: Vite/TypeScript/Three.js/Rapier, runtime-generated geometry/audio, self-hosted fonts, quality presets and accessibility fallbacks. It is sourced from `src/`, `package.json` and `ASSETS.md`, not from an external claim.
+
 ## Analytics (`analytics`)
 
 - GoatCounter, cookieless. Site code `zjoker10` — chosen by the user (`USER`), pending creation of
   the GoatCounter account at `https://zjoker10.goatcounter.com`. If the code differs, change
   `analytics.goatcounterCode`; an empty string disables analytics entirely.
-- Events tracked: `cv-download`, `fast-view-toggle`, `station-open-<slug>`, `tool-open-<id>`,
-  `contact-email`, `contact-github`, `contact-linkedin` (`USER`).
+- Events tracked (restricted set, `USER`): `cv-download`, `fast-view-toggle`, project-panel opens, `contact-email`, `contact-github`, `contact-linkedin`. Station and tool opens are deliberately **not** tracked.
 
 ## Outdated / TODO
 
-- No `TODO(confirm)` markers remain in `profile.json` as of 2026-12-19.
+- No `TODO(confirm)` markers remain in `profile.json` as of 2026-12-19. The markers in this file are the outstanding confirmations, listed below.
+- **TODO(confirm)** — licences for `ik_moe`, `ik_sim`, `vark-check`, `failure-mode-atlas` (currently hidden/blank in `profile.json`).
+- **TODO(confirm)** — explain the `09/2023 – now` experience gap after the HA Consulting internship ended in `11/2023`; no employment is invented to fill it.
+- **TODO(confirm)** — is the Tanta Elbow & Shoulder Rehabilitation Robot the same project as the public `rehab-exoskeleton` repository, or a separate graduation project? The site currently presents them as distinct entries sourced from `CV4` and `GHREADME`.
+- **TODO(confirm)** — `Go` in `skills[]` (see audit above); keep only if Zeyad confirms.
+- **TODO(confirm)** — easter-egg copy must be written in Zeyad's own voice before any personalised egg is added; only the benign three-honk response is active.
+- **TODO(confirm)** — whether to add a recorded ambient track; the shipped audio is fully procedural.
 - `personal.availability` is presentation phrasing derived from context — adjust the wording if desired.
 - GoatCounter account for the `zjoker10` code needs to be created by the user before data appears.

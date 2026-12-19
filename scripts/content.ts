@@ -105,6 +105,28 @@ export const profileSchema = z.object({
   stations: z.array(stationSchema).min(1),
   projects: z.array(projectSchema).min(1),
   tools: z.array(toolSchema),
+  featuredLayout: z.object({
+    order: z.array(z.string()).min(1),
+    groups: z.array(
+      z.object({
+        id: z.string().min(1),
+        title: z.string().min(1),
+        short: z.string().min(1),
+        slugs: z.array(z.string()).min(1),
+        stack: z.array(z.string()),
+        results: z.array(resultSchema),
+        links: z.array(z.object({ label: z.string().min(1), url: z.string().url() })),
+      }),
+    ),
+  }),
+  behindTheScenes: z.object({
+    intro: z.string().min(1),
+    stack: z.array(z.object({ name: z.string().min(1), role: z.string().min(1) })),
+    procedural: z.array(z.string()),
+    performance: z.array(z.string()),
+    audio: z.string(),
+    credits: z.array(z.string()),
+  }),
   analytics: z.object({ goatcounterCode: z.string() }),
 });
 
@@ -153,6 +175,15 @@ export function validateReferences(p: Profile): Profile {
     if (!stationSlugs.has(t.station)) errors.push(`tool "${t.id}" references unknown station "${t.station}"`);
     for (const r of t.relatedRepos) {
       if (!projectSlugs.has(r)) errors.push(`tool "${t.id}" references unknown repo "${r}"`);
+    }
+  }
+  const layoutIds = new Set<string>([...projectSlugs, ...p.featuredLayout.groups.map((g) => g.id)]);
+  for (const id of p.featuredLayout.order) {
+    if (!layoutIds.has(id)) errors.push(`featuredLayout.order references unknown project/group "${id}"`);
+  }
+  for (const g of p.featuredLayout.groups) {
+    for (const slug of g.slugs) {
+      if (!projectSlugs.has(slug)) errors.push(`featured group "${g.id}" references unknown project "${slug}"`);
     }
   }
   if (errors.length) throw new Error(`profile.json reference errors:\n  - ${errors.join('\n  - ')}`);

@@ -1,11 +1,26 @@
 import * as THREE from 'three';
 import { toonMaterial } from './textures';
 
+export interface RoverFrame {
+  speedRatio: number;
+  moving: boolean;
+  reducedMotion: boolean;
+  /** Longitudinal acceleration (-1 braking … +1 accelerating). */
+  accel: number;
+  brake: number;
+  airborne: boolean;
+  /** Steering input (-1 … +1) for body roll. */
+  steer: number;
+}
+
 export interface RoverVisual {
   group: THREE.Group;
-  /** Smoothly turns wheels & antenna; call every frame. */
-  update(time: number, dt: number, speedRatio: number, moving: boolean, reducedMotion: boolean): void;
-  bounce(): void;
+  /** Smoothly turns wheels, tilts the chassis and animates the antenna. */
+  update(time: number, dt: number, frame: RoverFrame): void;
+  /** Suspension/landing bounce. Strength 1 = normal, up to ~2 for hard impacts. */
+  bounce(strength?: number): void;
+  /** Golden-blueprint reward skin unlocked by collecting every gear. */
+  setSkin(skin: 'default' | 'gold'): void;
 }
 
 export interface CameraRig {
@@ -166,13 +181,28 @@ export function createRover(toon: THREE.Texture): RoverVisual {
   let antennaSwing = 0;
   let bobT = 0;
   let bounceT = -1;
+  let bounceStrength = 1;
+  let pitchTilt = 0;
+  let rollTilt = 0;
+  let skin: 'default' | 'gold' = 'default';
 
   return {
     group,
-    bounce() {
+    bounce(strength = 1) {
       bounceT = 0;
+      bounceStrength = Math.max(0.4, Math.min(2.2, strength));
     },
-    update(time, dt, speedRatio, moving, reducedMotion) {
+    setSkin(next) {
+      skin = next;
+      const gold = next === 'gold';
+      cyan.color.set(gold ? '#ffd93d' : '#00e5ff');
+      cyan.emissive.set(gold ? '#6b4b00' : '#000000');
+      cyan.emissiveIntensity = gold ? 0.28 : 0;
+      amber.color.set(gold ? '#f4f1e8' : '#ffd93d');
+      (underGlow.material as THREE.MeshBasicMaterial).color.set(gold ? '#ffd93d' : '#00e5ff');
+    },
+    update(time, dt, frame) {
+      const { speedRatio, moving, reducedMotion, accel, brake, airborne, steer } = frame;
       wheelSpin += speedRatio * dt * 9;
       for (const w of wheels) w.spin.rotation.x = wheelSpin;
 
@@ -181,24 +211,33 @@ export function createRover(toon: THREE.Texture): RoverVisual {
       antenna.rotation.x = antennaSwing + (reducedMotion ? 0 : Math.sin(time * 5) * 0.05 * (0.3 + speedRatio));
       antenna.rotation.z = Math.sin(time * 3.1) * 0.04;
 
+      // Weight transfer: nose lifts under acceleration, dips under braking;
+      // the chassis rolls into turns. Kept tiny so it reads as suspension.
+      const targetPitch = reducedMotion ? 0 : -accel * 0.035 - brake * 0.045 + (airborne ? 0.08 : 0);
+      const targetRoll = reducedMotion ? 0 : -steer * 0.045;
+      pitchTilt = damp(pitchTilt, targetPitch, 8, dt);
+      rollTilt = damp(rollTilt, targetRoll, 8, dt);
+
       if (bounceT >= 0) {
         bounceT += dt;
         const k = Math.min(1, bounceT / 0.35);
-        chassis.position.y = Math.sin(k * Math.PI) * 0.18;
+        chassis.position.y = Math.sin(k * Math.PI) * 0.18 * bounceStrength;
         if (k >= 1) {
           bounceT = -1;
           chassis.position.y = 0;
+          bounceStrength = 1;
         }
       } else if (reducedMotion) {
         chassis.position.y = 0;
-        chassis.rotation.x = 0;
       } else {
         bobT += dt * (2.2 + speedRatio * 9);
         chassis.position.y = Math.sin(bobT) * 0.022 * (0.4 + speedRatio);
-        chassis.rotation.x = Math.cos(bobT * 0.5) * 0.012 * speedRatio;
         head.position.y = 0.15 + Math.sin(time * 2.6) * 0.018;
       }
-      underGlow.material.opacity = 0.16 + Math.sin(time * 3) * 0.05;
+      chassis.rotation.x = pitchTilt;
+      chassis.rotation.z = rollTilt;
+
+      underGlow.material.opacity = (skin === 'gold' ? 0.28 : 0.16) + Math.sin(time * 3) * 0.05;
     },
   };
 }

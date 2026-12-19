@@ -2,8 +2,8 @@
 
 A Bruno Simon–inspired, game-like 3D workshop portfolio with a **Fast view** conventional portfolio that is always one click (or `F`) away. Built as a static site and deployed to GitHub Pages at **https://zjoker10.github.io/**.
 
-- **3D world (`/`)** — explore a procedural low-poly island as a workshop rover with Rapier physics, visit 7 stations, collect 5 golden gears, and open live interactive explainers (IK, trajectory planning, segmentation viewer, neural-network playground).
-- **Fast view (`/cv/`)** — the same content as clean semantic HTML: hero, about, experience, education, skills, all projects, contact and CV download. Also available in place from the world via **Fast view** in the HUD, the loading screen, or the `F` key.
+- **3D world (`/`)** — explore a procedural low-poly island as a workshop rover with Rapier physics: jump, brake, honk and boost; push crates and barrels; collect 5 golden gears; unlock achievements; set a local-best time on the timed gate course; visit 7 stations; and open live interactive explainers (IK, trajectory planning, segmentation viewer, neural-network playground).
+- **Fast view (`/cv/`)** — the same content as clean semantic HTML: hero, about, experience, education, skills, featured projects, a collapsed “More projects” list, a Behind the scenes section, contact and CV download. Also available in place from the world via **Fast view** in the HUD, the loading screen, or the `F` key.
 - **Project pages (`/projects/<slug>/`)** — 17 static, crawlable, per-project pages with Open Graph images and JSON-LD.
 - **Fallbacks** — no WebGL / context loss → automatic switch to Fast view with a notice; `prefers-reduced-motion` respected; mobile touch controls (virtual joystick) and a desktop/console gamepad path.
 
@@ -30,10 +30,10 @@ npm run preview    # serve dist/ on http://127.0.0.1:4173
 | `npm run preview` | Static preview server for `dist/` (port 4173). |
 | `npm run lint` | ESLint over the repository (generated output ignored). |
 | `npm run typecheck` | `tsc --noEmit` (app, scripts, tests). |
-| `npm run test` | Vitest unit tests (`tests/unit`, 52 tests). |
-| `npm run test:e2e` | Playwright smoke suite (`tests/e2e`, 16 tests). |
-| `npm run lighthouse` | Lighthouse gate on `/cv/` (desktop, thresholds ≥ 90 performance / accessibility / SEO). `-- --world` also reports `/`; `-- --all` adds a project page gate. |
-| `npm run capture` | Builds, then runs `scripts/capture.mjs`: saves the 11 repeatable screenshots (loader, spawn, all 7 stations, mobile spawn + mobile Fast view), `console-errors.json` and Lighthouse JSON reports into `capture-output/` with an `index.html` overview. |
+| `npm run test` | Vitest unit tests (`tests/unit`, 69 tests). |
+| `npm run test:e2e` | Playwright smoke suite (`tests/e2e`, 24 tests). |
+| `npm run lighthouse` | Lighthouse gate on `/cv/` (desktop + mobile, thresholds ≥ 90 for performance, accessibility, best practices and SEO). `-- --world` also reports `/`; `-- --all` adds a project page gate. |
+| `npm run capture` | Builds, then runs `scripts/capture.mjs`: saves repeatable screenshots (loader, spawn, all 7 stations, physics props, achievements, Behind the scenes, timed-course gates, mobile spawn + mobile Fast view), `console-errors.json` and Lighthouse JSON reports into `capture-output/` with an `index.html` overview. |
 | `npm run architecture` | Writes the structure snapshot to `.architecture/tracking/latest.json`. |
 | `npm run verify` | Full gate: lint → typecheck → unit → build → e2e → lighthouse → architecture. |
 
@@ -53,7 +53,7 @@ content/profile.json ──► scripts/content.ts (Zod schema) ──► scripts
         public/404.html                                                            public/og/*.png
 ```
 
-- `content/profile.json` holds **all** site content: personal info, about, experience, education, skills, 17 projects, 7 stations, 4 tools, CV and analytics settings.
+- `content/profile.json` holds **all** site content: personal info, about, experience, education, skills, 17 projects (with a pinned featured layout), 7 stations, 4 tools, Behind the scenes copy, CV and analytics settings.
 - `content/SOURCES.md` maps every factual claim to its source (CV v4, GitHub API/READMEs, direct statements). Nothing on the site is invented; edit the JSON and rebuild if a fact changes.
 - Generated files (`index.html`, `cv/`, `projects/`, `src/generated/`, `public/sitemap.xml`, `public/robots.txt`, `public/og/`, `public/.nojekyll`, `public/404.html`) are git-ignored and rebuilt by `npm run content`. Exception: `public/404.html` lives in tracked `public/`; it is regenerated on every build.
 
@@ -64,26 +64,26 @@ content/profile.json ──► scripts/content.ts (Zod schema) ──► scripts
 - Visible within two seconds of navigation: **Fast view** on the loading screen (`#loading-fast`) and in the HUD (`#btn-fast`, `F` key).
 - From `/`, switching is **in place** — the world is paused and hidden without a reload, the URL becomes `/cv/` via `history.pushState`/`replaceState`, and the content stays addressable at the standalone `/cv/` page.
 - **Enter 3D world** returns to `/` (in place when the world is loaded, otherwise navigates).
-- On `/cv/`: sections for About, Experience, Education, Skills, Projects (17 cards), and Contact, plus a CV download and links.
+- On `/cv/`: sections for About, Experience, Education, Skills, Projects (6 pinned cards + a collapsed “More projects” disclosure), Behind the scenes, and Contact, plus a CV download and links.
 
 ### 3D world controls
 
 | Input | Action |
 |---|---|
-| `W A S D` / arrow keys | Drive the rover (camera-relative) |
+| `W A S D` / arrow keys | Drive the rover (camera-relative); arrows mirror WASD, including combinations |
+| `Shift` | Boost · `Ctrl` or `B` brakes |
+| `Space` | Jump · `R` respawns at the nearest safe spot |
+| `H` | Honk the horn · `?` opens controls help |
 | Mouse drag | Orbit camera · wheel zooms |
 | `E` / `Enter` near a station | Open that station |
-| `Q` | Stations menu (all 7 stations) |
-| `H` or `?` | Controls & help |
-| `F` | Fast view |
-| `M` | Toggle minimap |
-| `N` | Toggle day / night |
-| `O` | Toggle sound |
-| `Esc` | Close drawer / menu / dialog |
-| Gamepad | Left stick move, right stick camera, `A` interact, `Start` stations menu |
-| Touch | On-screen joystick + camera drag, **A** interact button |
+| `Q` | Stations menu (all 7 stations, achievements and Behind the scenes) |
+| `F` | Fast view · `M` minimap · `N` day / night |
+| `L` | Toggle sound (`O` is a hidden alias) · `P` graphics quality |
+| `Esc` | Close drawer / menu / dialog; return from in-place Fast view |
+| Gamepad | Left stick move, right stick camera, `A` interact, `B` brake, `X` jump, `Y` honk, `Start` stations menu |
+| Touch | On-screen joystick + camera drag, **Open** interact button |
 
-Accessibility: drawer, stations menu and help dialog trap focus and restore it on close; all controls are real buttons with labels; contrast meets WCAG AA; `prefers-reduced-motion` disables non-essential motion. No tracking cookies are used — only privacy-friendly GoatCounter page counts and optional `localStorage` for found gears (`zk-gears-v1`).
+Accessibility: drawer, stations menu, help, achievements and Behind the scenes dialogs trap focus and restore it on close; all controls are real buttons with labels; contrast meets WCAG AA; `prefers-reduced-motion` disables non-essential motion. Audio is fully procedurally synthesised, off by default, and starts only after a user gesture. No tracking cookies are used — only privacy-friendly GoatCounter page counts and `localStorage` (wrapped in `try/catch`) for gears (`zk-gears-v1`), achievements (`zk-achievements-v1`) and the course best (`zk-course-best-v1`); the HUD trophy button resets all three.
 
 ### Deep links
 
@@ -101,6 +101,19 @@ Accessibility: drawer, stations menu and help dialog trap focus and restore it o
 
 Tools load lazily from `src/tools/registry.ts` only when opened.
 
+### Physics, progression and course
+
+- The rover uses a Rapier kinematic controller with suspension/weight cues, camera speed-FOV and bob suppression, and contact particles on landing/impact. Crates and barrels are dynamic sleeping bodies that can be pushed and reset from the help panel.
+- Quality is auto-detected and can be toggled with `P`: Low disables shadows, caps pixel ratio at 1.25 and reduces particles/props; High enables shadows at 2048, pixel ratio 2 and the full prop set.
+- Five gears unlock a gold rover skin when all are collected. The HUD trophy opens the achievements modal (island tour, explainers, gears, challenge) and can reset all local progress.
+- The timed course starts at the yellow **START · FINISH** gate at `(8, 8.5)`, passes checkpoints `(-12, 12)`, `(-13, -7)`, `(0, -15)`, `(13, -7)`, `(14, 11)` in order, and returns through the start gate. The best time is kept only in `localStorage`.
+- Easter eggs remain dormant unless they are written in Zeyad's own voice; the only current one is a benign three-honk response.
+
+### Audio and credits
+
+- All sound is generated in `src/world/audio.ts` with the Web Audio API — ambient pad/bells, filtered-noise wind, speed hum, horn, impacts, jump, pickups and UI ticks. There are no audio files to download. Sources and licences are recorded in [`ASSETS.md`](ASSETS.md).
+- The visual direction studies Bruno Simon's `brunosimon/folio-2025` MIT architecture; no code, models, textures or audio were copied. A credit is recorded in `ASSETS.md`.
+
 ## Deployment
 
 - **GitHub Pages** serves the `dist/` artifact from the `main` branch via `.github/workflows/deploy.yml` (build → `actions/configure-pages` → `upload-pages-artifact` → `deploy-pages`).
@@ -113,14 +126,18 @@ Tools load lazily from `src/tools/registry.ts` only when opened.
 1. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 2. Branch `main` pushed to `https://github.com/ZJoker10/ZJoker10.github.io`.
 
+### Canonical URLs
+
+`/` and `/cv/` are deliberately **self-canonical**. `/` is the primary 3D experience; `/cv/` is a first-class standalone résumé. Because the in-place Fast-view switch changes the address bar without a reload, each page declares the URL that is actually visible rather than pointing users/crawlers to the other representation. This is a product decision, not an oversight; revisit it if Search Console reports an actual duplication problem.
+
 ## Lighthouse (local run, desktop unless noted)
 
 | Page | Performance | Accessibility | Best practices | SEO |
 |---|---|---|---|---|
 | Fast view `/cv/` (gate, desktop) | 96 | 100 | 100 | 100 |
-| Fast view `/cv/` (mobile) | 97 | 100 | 100 | 100 |
+| Fast view `/cv/` (gate, mobile) | 100 | 100 | 100 | 100 |
 | Project page `/projects/ik-moe/` | 98 | 100 | 100 | 100 |
-| 3D world `/` (info only — WebGL world) | 53* | 100 | 100 | 100 |
+| 3D world `/` (info only — WebGL world) | measured in `capture-output/` | 100 | 100 | 100 |
 
 \* The world's performance score is dominated by downloading and compiling the Three.js + Rapier WASM payload on a throttled simulated connection; the Fast view gate is the contractual ≥ 90 target. Lighthouse was measured under software WebGL (SwiftShader), which is slower than a mid-range GPU.
 
@@ -134,14 +151,15 @@ src/
   fast.ts           standalone Fast view entry (/cv/)
   analytics.ts      GoatCounter event tracking (no cookies)
   generated/        typed profile (generated; git-ignored)
-  world/            Three.js scene, Rapier physics, terrain, stations, input, player, minimap, gears, sky, audio
+  world/            Three.js scene, Rapier physics, terrain, stations, input, player, controls, recovery, quality, props, course, minimap, gears, sky, audio
   tools/            lazy-loaded interactive explainers (ik, trajectory, segmentation, nn) + shared canvas helpers
-  ui/               station drawer / menus / dialogs (panel.ts), focus trap, icons
+  ui/               station drawer / menus / dialogs (panel.ts), focus trap, icons, runtime email assembly
   lib/              pure TS logic: trajectory planners (profiles.ts), MLP + datasets (mlp.ts)
+  progress.ts       achievements, gear/course reset and local-best helpers (localStorage)
   styles/           base.css (Fast view + shared UI), world.css (HUD, drawer, overlays)
-public/             CV PDF, demo WebP tiles, favicon, manifest, generated OG images/sitemap/robots/.nojekyll
-tests/unit/         Vitest: planners, MLP, content invariants, world layout
-tests/e2e/          Playwright smoke: Fast view, deep links, tools, fallbacks, mobile
+public/             CV PDF, self-hosted fonts, demo WebP tiles, favicon, manifest, generated OG images/sitemap/robots/.nojekyll
+tests/unit/         Vitest: planners, MLP, content invariants, world layout, controls/recovery
+tests/e2e/          Playwright smoke: Fast view, deep links, tools, physics, progress, course, fallbacks, mobile
 .architecture/      Architecture docs (Mermaid) + tracking snapshot
 .github/workflows/  ci.yml, deploy.yml
 ```
@@ -161,11 +179,13 @@ Key content fields:
 - `analytics.goatcounterCode` — set to `""` to disable analytics entirely.
 - `stations[]` — `slug`, `title`, `accent`, `blurb`, `blocks` (about/grid/projects/custom), optional `tool` id (`ik`, `trajectory`, `segmentation`, `nn`) and optional `projects` slugs.
 - `tools[]`, `projects[]`, `experience[]`, `education[]`, `skills[]`.
+- `featuredLayout` — pins six featured project ids/groups; every other project is listed under “More projects”.
+- `behindTheScenes` — copy for the `/cv/#behind-scenes` section and the world modal (stack, procedural parts, performance, audio, credits).
 
 ## Privacy
 
 - No tracking cookies, no fingerprinting, no ad scripts.
-- Analytics is GoatCounter (cookie-free, aggregate counts) loaded from `gc.zgo.at`; custom events are declared with `data-gc` attributes.
+- Analytics is GoatCounter (cookie-free, aggregate counts) loaded from `gc.zgo.at`; custom events are restricted to CV downloads, Fast-view toggles, project-panel opens, and contact/GitHub/LinkedIn clicks, declared with `data-gc` attributes. Station/tool opens are deliberately not tracked.
 - Phone number is intentionally not rendered on the site (it remains inside the downloadable CV PDF, which is the canonical CV v4 file).
 
 ## License

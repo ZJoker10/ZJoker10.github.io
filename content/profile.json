@@ -22,13 +22,13 @@
     "githubHandle": "ZJoker10",
     "linkedin": "https://www.linkedin.com/in/zeyadkandil/",
     "citizenships": ["Italy", "Egypt"],
-    "workAuthorization": "Authorised to work in the EU — Italian citizen, no visa sponsorship required",
+    "workAuthorization": "Authorised to work in the EU, no visa sponsorship required",
     "languages": [
       { "name": "Arabic", "level": "Native" },
       { "name": "English", "level": "C1 — Professional" },
       { "name": "Italian", "level": "A2 — Elementary" }
     ],
-    "summary": "Mechatronics Engineer with hands-on expertise in robotics, embedded systems and industrial automation. Currently pursuing an MSc in Artificial Intelligence & Robotics at Sapienza University of Rome alongside a Master's in Artificial Intelligence at Rome Business School — bridging core engineering principles with advanced AI, control systems and data-driven methods. Trilingual communicator (English C1, Italian A2, Arabic native).",
+    "summary": "Mechatronics engineer building tested robotics and AI systems: ROS 2 trajectory control with 143 tests across six suites, a 1 kHz real-time control loop for a rehabilitation exoskeleton, 0.8841 test IoU for WHU building segmentation, and explainable mixture-of-experts inverse kinematics that matches the single-MLP baseline. Also ships the FleetOps robot-fleet stack — Java 21/Spring Boot telemetry and alerting, FastAPI + ONNX Runtime inference, and Docker/Ansible observability. Currently pursuing an MSc in Artificial Intelligence & Robotics at Sapienza University of Rome alongside a Master's in Artificial Intelligence at Rome Business School. Trilingual communicator (English C1, Italian A2, Arabic native).",
     "focus": [
       "Machine learning for perception",
       "Inverse kinematics",
@@ -192,13 +192,13 @@
       "short": "Mixture-of-experts inverse kinematics for the PUMA 560 that matches an MLP baseline while exposing how every joint angle is chosen.",
       "summary": "A Mixture-of-Experts neural network for inverse kinematics on the PUMA 560 arm. Four MLP experts (3→128→128→6) learn local IK solution branches, with hard top-1 routing trained through a straight-through estimator, k-means geometric initialisation of the gating weights and an oracle auxiliary loss. It matches the single-MLP baseline while offering fully interpretable gating heatmaps.",
       "results": [
-        { "value": "1.39 rad", "label": "RMSE — MLP baseline 1.40 rad" },
+        { "value": "1.39 rad", "label": "RMSE — matches the single-MLP baseline (1.40 rad) while adding interpretable gating" },
         { "value": "4 experts", "label": "Utilisation 23 / 37 / 23 / 17% — no dead experts" },
         { "value": "100%", "label": "Interpretable gating heatmaps" }
       ],
       "stack": ["Python", "PyTorch", "PUMA 560", "MuJoCo", "Three.js"],
       "links": { "repo": "https://github.com/ZJoker10/ik_moe" },
-      "license": "No licence file"
+      "license": ""
     },
     {
       "slug": "ik-arm-ros2",
@@ -228,7 +228,7 @@
       ],
       "stack": ["Python", "MuJoCo", "ROS 2"],
       "links": { "repo": "https://github.com/ZJoker10/ik_sim" },
-      "license": "No licence file"
+      "license": ""
     },
     {
       "slug": "trajectory-control-ros2",
@@ -442,7 +442,7 @@
       ],
       "stack": ["Python", "LLM", "Adaptive learning"],
       "links": { "repo": "https://github.com/ZJoker10/vark-check" },
-      "license": "No licence file"
+      "license": ""
     },
     {
       "slug": "failure-mode-atlas",
@@ -458,7 +458,7 @@
       ],
       "stack": ["Python", "Rule engine", "Document analysis"],
       "links": { "repo": "https://github.com/ZJoker10/failure-mode-atlas" },
-      "license": "No licence file"
+      "license": ""
     }
   ],
   "tools": [
@@ -495,6 +495,61 @@
       "explainer": "You are seeing a small two-layer neural network learn a 2D classification problem in your browser. Edges are weights — cyan positive, coral negative, thickness is magnitude — and each neuron's fill shows its activation for the probe point (move the crosshair or click the plot). Pick a dataset, change hidden units, learning rate and epochs, press Train, and the decision boundary forms as hand-written backpropagation updates the weights — the same two-layer setup implemented in NumPy in distilML. With zero hidden units the model is linear and XOR is impossible; add neurons and watch it bend."
     }
   ],
+  "featuredLayout": {
+    "order": ["ik-moe", "trajectory-control-ros2", "learned-tracking", "remote-sensing-segmentation", "rehab-exoskeleton", "fleetops"],
+    "groups": [
+      {
+        "id": "fleetops",
+        "title": "FleetOps — Backend, Infrastructure & Inference",
+        "short": "One robot-fleet operations stack: Java 21 + Spring Boot telemetry, alerting and SSE API; FastAPI + ONNX Runtime anomaly and RUL inference; Docker Compose + Ansible infrastructure with Prometheus/Grafana/Loki observability and tested restic restore drills.",
+        "slugs": ["fleetops-backend", "fleetops-infra", "fleetops-inference"],
+        "stack": ["Java 21", "Spring Boot", "FastAPI", "ONNX Runtime", "PostgreSQL", "MQTT", "Docker", "Ansible", "Prometheus", "Grafana", "Loki"],
+        "results": [
+          { "value": "REST · MQTT · SSE", "label": "Telemetry in, live events out — Java 21 / Spring Boot" },
+          { "value": "ONNX Runtime", "label": "Anomaly detection + RUL estimation microservice" },
+          { "value": "Docker + Ansible", "label": "Caddy TLS edge, observability stack, restic restore drills" }
+        ],
+        "links": [
+          { "label": "Backend repo", "url": "https://github.com/ZJoker10/fleetops-backend" },
+          { "label": "Infrastructure repo", "url": "https://github.com/ZJoker10/fleetops-infra" },
+          { "label": "Inference repo", "url": "https://github.com/ZJoker10/fleetops-inference" }
+        ]
+      }
+    ]
+  },
+  "behindTheScenes": {
+    "intro": "Everything visible in the 3D workshop is generated in the browser at runtime — no downloaded 3D models, textures or audio samples ship with the site.",
+    "stack": [
+      { "name": "Vite", "role": "Build tool and multi-page static site bundler" },
+      { "name": "TypeScript", "role": "Application and tooling language" },
+      { "name": "Three.js", "role": "WebGL renderer, scene graph and materials" },
+      { "name": "Rapier", "role": "WASM physics for the rover controller and pushable props" },
+      { "name": "Web Audio API", "role": "Procedural ambient, engine, impact and UI sounds" },
+      { "name": "Playwright + axe-core", "role": "End-to-end and accessibility tests" },
+      { "name": "GitHub Actions + GitHub Pages", "role": "CI checks and static deployment" }
+    ],
+    "procedural": [
+      "Island terrain, plaza, paths and station models are built from primitive geometry in src/world/stations.ts and src/world/terrain.ts.",
+      "The rover, golden gears, crates, barrels, traffic cones, robot parts and start-gate rings are procedural meshes created at boot.",
+      "Toon gradients, glow sprites, labels and surface details are generated with CanvasTexture and shader-free materials in src/world/textures.ts.",
+      "Sky, sun, night lighting and fog blend between day and night without external HDRI files.",
+      "Sounds are synthesised with oscillators, filtered procedural noise and scheduled gain envelopes in src/world/audio.ts."
+    ],
+    "performance": [
+      "The initial page ships plain HTML for every section; the 3D world and Rapier physics load as separate chunks behind the loader.",
+      "Graphics quality defaults to Low on small/touch screens, low-core or low-memory devices, and when prefers-reduced-motion is set; Low disables shadows and lowers pixel ratio, particle counts and prop count.",
+      "Ambient music, engine hum and effects are created lazily only after a user gesture, and the AudioContext never starts on page load.",
+      "The camera raycasts a few times per second to hide scenery between it and the rover, and dust particles use one additive buffer rather than individual meshes.",
+      "The world honours prefers-reduced-motion by disabling camera bob, skid particles, dust drift and idle animations."
+    ],
+    "audio": "Audio is off by default. Toggling sound with L (or the speaker button) builds a procedural Web Audio soundscape: an ambient pad with sparse bells, filtered noise, a speed-following engine hum, impact thumps, a two-tone horn, gear pickup and UI ticks. The mute preference is remembered in localStorage.",
+    "credits": [
+      "Three.js (MIT) — 3D rendering",
+      "Rapier (@dimforge/rapier3d, Apache-2.0) — physics",
+      "Space Grotesk, Inter and JetBrains Mono (SIL Open Font License 1.1) — self-hosted variable fonts",
+      "All 3D art, textures, sounds and copy are original work for this site; see ASSETS.md for the full asset and licence ledger."
+    ]
+  },
   "analytics": {
     "goatcounterCode": "zjoker10"
   }

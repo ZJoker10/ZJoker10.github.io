@@ -1,7 +1,9 @@
 /**
- * Unified input: keyboard (WASD + arrows), mouse / touch drag to orbit,
- * wheel / pinch zoom, on-screen joystick, and gamepad polling.
+ * Unified input: keyboard (WASD + equivalent arrows), mouse / touch drag to
+ * orbit, wheel / pinch zoom, on-screen joystick, and gamepad polling.
  */
+
+import { clampVector, MOVE_KEYS, movementFromKeys, shouldPreventKeyDefault } from './controls';
 
 export interface InputOptions {
   canvas: HTMLCanvasElement;
@@ -10,12 +12,16 @@ export interface InputOptions {
   isBlocked: () => boolean;
   onInteract: () => void;
   onStationsMenu: () => void;
+  onHonk?: () => void;
+  onRespawn?: () => void;
 }
 
 export interface MoveFrame {
   moveX: number;
   moveZ: number;
   boost: boolean;
+  brake: boolean;
+  jump: boolean;
 }
 
 export interface InputController {
@@ -29,22 +35,10 @@ export interface InputController {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-const CAM_KEYS = new Set([
-  'KeyW',
-  'KeyA',
-  'KeyS',
-  'KeyD',
-  'ArrowUp',
-  'ArrowDown',
-  'ArrowLeft',
-  'ArrowRight',
-  'ShiftLeft',
-  'ShiftRight',
-]);
-
 export function createInput(opts: InputOptions): InputController {
   const { canvas, joystick, knob } = opts;
   const keys = new Set<string>();
+  let queuedJump = false;
   const cleanups: (() => void)[] = [];
 
   const state = {
@@ -61,7 +55,7 @@ export function createInput(opts: InputOptions): InputController {
     pinchStartDist: 12.5,
     padInteract: false,
     padMenu: false,
-    padDayNight: false,
+    padHonk: false,
   };
 
   const pointers = new Map<number, { x: number; y: number }>();
@@ -95,15 +89,26 @@ export function createInput(opts: InputOptions): InputController {
     return ev.code === 'Enter' || ev.code === 'Space' || ev.code.startsWith('Arrow');
   };
 
+  const clearKeys = () => {
+    keys.clear();
+    queuedJump = false;
+    state.joyX = 0;
+    state.joyY = 0;
+    knob.style.transform = 'translate(0px, 0px)';
+  };
+
   on(window, 'keydown', (ev: KeyboardEvent) => {
     if (isTyping(ev) || isControlActivation(ev)) return;
     if (opts.isBlocked()) {
-      keys.clear();
+      clearKeys();
       return;
     }
-    if (CAM_KEYS.has(ev.code)) {
+    if (MOVE_KEYS.includes(ev.code)) {
       keys.add(ev.code);
-      if (ev.code.startsWith('Arrow')) ev.preventDefault();
+      if (ev.code === 'Space' && !ev.repeat) queuedJump = true;
+      if (shouldPreventKeyDefault(ev.code, { worldActive: !opts.isBlocked(), typing: false, interactiveActivation: false })) {
+        ev.preventDefault();
+      }
     }
     if (ev.code === 'KeyE' || ev.code === 'Enter') {
       if (!ev.repeat) {
@@ -111,12 +116,15 @@ export function createInput(opts: InputOptions): InputController {
         if (ev.code === 'Enter') ev.preventDefault();
       }
     }
+    if (ev.code === 'KeyH' && !ev.repeat) opts.onHonk?.();
+    if (ev.code === 'KeyR' && !ev.repeat) opts.onRespawn?.();
   });
   on(window, 'keyup', (ev: KeyboardEvent) => {
     keys.delete(ev.code);
   });
-  on(window, 'blur', () => {
-    keys.clear();
+  on(window, 'blur', clearKeys);
+  on(document, 'visibilitychange', () => {
+    if (document.hidden) clearKeys();
   });
 
   /* ------------------------- drag / orbit / zoom ----------------------- */
@@ -267,23 +275,17 @@ export function createInput(opts: InputOptions): InputController {
         state.joyX = 0;
         state.joyY = 0;
         state.padInteract = true;
-        return { moveX: 0, moveZ: 0, boost: false };
+        return { moveX: 0, moveZ: 0, boost: false, brake: false, jump: false };
       }
 
-      let moveX = 0;
-      let moveZ = 0;
-      let boost = false;
-
-      // keyboard
-      if (keys.has('KeyW') || keys.has('ArrowUp')) moveZ += 1;
-      if (keys.has('KeyS') || keys.has('ArrowDown')) moveZ -= 1;
-      if (keys.has('KeyA')) moveX -= 1;
-      if (keys.has('KeyD')) moveX += 1;
-      if (keys.has('ShiftLeft') || keys.has('ShiftRight')) boost = true;
-
-      // arrows orbit the camera
-      if (keys.has('ArrowLeft')) state.yaw += 1.9 * dt;
-      if (keys.has('ArrowRight')) state.yaw -= 1.9 * dt;
+      const keyboard = movementFromKeys((code) => keys.has(code));
+      let moveX = keyboard.moveX;
+      let moveZ = keyboard.moveZ;
+      let boost = keyboard.boost;
+      let brake = keyboard.brake;
+      // A quick Space tap can land between two frames; latch it until sampled.
+      let jump = keyboard.jump || queuedJump;
+      queuedJump = false;
 
       // touch joystick
       moveX += state.joyX;
@@ -310,21 +312,21 @@ export function createInput(opts: InputOptions): InputController {
         state.yaw -= rx * 2.3 * dt;
         state.pitch = clamp(state.pitch + ry * 1.6 * dt, 0.16, 1.24);
         if (pad.buttons[7]?.pressed || pad.buttons[6]?.value > 0.5) boost = true;
+        if (pad.buttons[1]?.pressed) brake = true;
+        if (pad.buttons[2]?.pressed) jump = true;
         const aPressed = !!pad.buttons[0]?.pressed;
         if (aPressed && !state.padInteract) opts.onInteract();
         state.padInteract = aPressed;
         const startPressed = !!pad.buttons[9]?.pressed;
         if (startPressed && !state.padMenu) opts.onStationsMenu();
         state.padMenu = startPressed;
-        state.padDayNight = !!pad.buttons[3]?.pressed;
+        const honkPressed = !!pad.buttons[3]?.pressed;
+        if (honkPressed && !state.padHonk) opts.onHonk?.();
+        state.padHonk = honkPressed;
       }
 
-      const len = Math.hypot(moveX, moveZ);
-      if (len > 1) {
-        moveX /= len;
-        moveZ /= len;
-      }
-      return { moveX, moveZ, boost };
+      const normalised = clampVector(moveX, moveZ);
+      return { moveX: normalised.x, moveZ: normalised.z, boost, brake, jump };
     },
     dispose() {
       for (const fn of cleanups) fn();

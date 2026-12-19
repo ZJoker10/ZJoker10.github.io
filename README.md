@@ -124,7 +124,7 @@ Tools load lazily from `src/tools/registry.ts` only when opened.
 ### Repository settings required once
 
 1. **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Branch `main` pushed to `https://github.com/ZJoker10/ZJoker10.github.io`.
+2. Branch `main` pushed to `https://github.com/ZJoker10/zeyadkandil.io`.
 
 ### Canonical URLs
 

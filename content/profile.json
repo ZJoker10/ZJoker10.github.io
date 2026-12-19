@@ -1,6 +1,6 @@
 {
   "meta": {
-    "siteUrl": "https://zeyadkandil.io",
+    "siteUrl": "https://zeyadkandil.github.io",
     "repo": "https://github.com/ZJoker10/zeyadkandil.io",
     "title": "Zeyad Kandil — AI & Robotics Engineer",
     "description": "Portfolio of Zeyad Kandil, an AI & Robotics engineer in Rome working on inverse kinematics, motion control, computer vision and robot infrastructure. Explore the 3D workshop or switch to Fast view.",
@@ -397,7 +397,7 @@
       "stack": ["JavaScript", "Three.js", "WebGL", "GLSL"],
       "links": {
         "repo": "https://github.com/ZJoker10/Drone_Lab_V2",
-        "demo": "https://zeyadkandil.io/Drone_Lab_V2/"
+        "demo": "https://zeyadkandil.github.io/Drone_Lab_V2/"
       },
       "license": "MIT"
     },
@@ -416,7 +416,7 @@
       "stack": ["JavaScript", "Three.js", "WebGL", "Tween.js"],
       "links": {
         "repo": "https://github.com/ZJoker10/interactive-space-exploration",
-        "demo": "https://zeyadkandil.io/interactive-space-exploration/"
+        "demo": "https://zeyadkandil.github.io/interactive-space-exploration/"
       },
       "license": "MIT"
     },

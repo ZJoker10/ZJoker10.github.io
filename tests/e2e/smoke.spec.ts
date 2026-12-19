@@ -523,7 +523,7 @@ test.describe('Fallbacks, mobile & reduced motion', () => {
     const html = await project.text();
     expect(html).toContain('Explainable MoE Inverse Kinematics');
     expect(html).toContain('rel="canonical"');
-    expect(html).toContain('https://zeyadkandil.io/projects/ik-moe/');
+    expect(html).toContain('https://zeyadkandil.github.io/projects/ik-moe/');
 
     const cv = await request.get('/cv/Zeyad_Kandil_CV_v4.pdf');
     expect(cv.status()).toBe(200);
@@ -531,11 +531,11 @@ test.describe('Fallbacks, mobile & reduced motion', () => {
 
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.status()).toBe(200);
-    expect(await sitemap.text()).toContain('https://zeyadkandil.io/cv/');
+    expect(await sitemap.text()).toContain('https://zeyadkandil.github.io/cv/');
 
     const robots = await request.get('/robots.txt');
     expect(robots.status()).toBe(200);
-    expect(await robots.text()).toContain('Sitemap: https://zeyadkandil.io/sitemap.xml');
+    expect(await robots.text()).toContain('Sitemap: https://zeyadkandil.github.io/sitemap.xml');
 
     const notFound = await request.get('/404.html');
     expect(notFound.status()).toBe(200);

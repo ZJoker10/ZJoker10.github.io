@@ -1,8 +1,8 @@
 # Zeyad Kandil — Interactive 3D Portfolio
 
-A Bruno Simon–inspired, game-like 3D workshop portfolio with a **Fast view** conventional portfolio that is always one click (or `F`) away. Built as a static site and deployed to GitHub Pages at **https://zjoker10.github.io/**.
+A Bruno Simon–inspired, game-like 3D workshop portfolio with a **Fast view** conventional portfolio that is always one click (or `F`) away. Deployed at **https://zeyadkandil.io**.
 
-- **3D world (`/`)** — explore a procedural low-poly island as a workshop rover with Rapier physics: jump, brake, honk and boost; push crates and barrels; collect 5 golden gears; unlock achievements; set a local-best time on the timed gate course; visit 7 stations; and open live interactive explainers (IK, trajectory planning, segmentation viewer, neural-network playground).
+**About this project**: Interactive 3D portfolio and Fast-view CV for Zeyad Kandil — a 3D game-like world (Three.js, Rapier, Web Audio) with a conventional CV view at `/cv/`. Features physical rover driving, procedural audio, gears/achievements/course, and content edits across 7 phases.
 - **Fast view (`/cv/`)** — the same content as clean semantic HTML: hero, about, experience, education, skills, featured projects, a collapsed “More projects” list, a Behind the scenes section, contact and CV download. Also available in place from the world via **Fast view** in the HUD, the loading screen, or the `F` key.
 - **Project pages (`/projects/<slug>/`)** — 17 static, crawlable, per-project pages with Open Graph images and JSON-LD.
 - **Fallbacks** — no WebGL / context loss → automatic switch to Fast view with a notice; `prefers-reduced-motion` respected; mobile touch controls (virtual joystick) and a desktop/console gamepad path.

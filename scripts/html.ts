@@ -169,8 +169,8 @@ export function renderFastView(p: Profile, opts: FastViewOpts): string {
       <article class="timeline-item">
         <p class="when">${esc(e.start)} — ${esc(e.end)}</p>
         <h3>${esc(e.role)}</h3>
-        <p class="where">${esc(e.org)}${e.location ? ` · ${esc(e.location)}` : ''}</p>
-        <ul class="bullets">${e.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+        <p class="where">${[e.org, e.location].filter(Boolean).map(esc).join(' · ')}</p>
+        ${e.bullets.length ? `<ul class="bullets">${e.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
       </article>`,
     )
     .join('\n');

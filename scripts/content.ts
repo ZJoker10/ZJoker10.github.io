@@ -91,7 +91,7 @@ export const profileSchema = z.object({
   experience: z.array(
     z.object({
       role: z.string().min(1),
-      org: z.string().min(1),
+      org: z.string(),
       location: z.string(),
       start: z.string(),
       end: z.string(),

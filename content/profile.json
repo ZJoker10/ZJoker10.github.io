@@ -78,6 +78,14 @@
   ],
   "experience": [
     {
+      "role": "Military service",
+      "org": "",
+      "location": "",
+      "start": "2023",
+      "end": "Early 2025",
+      "bullets": []
+    },
+    {
       "role": "Industrial Automation Intern (Practical Training)",
       "org": "HA Consulting Group",
       "location": "",
@@ -112,7 +120,7 @@
     { "name": "Robotics Smart Technology", "issuer": "ST Smart", "date": "" }
   ],
   "skills": [
-    { "category": "Programming", "items": ["C++", "Python", "Embedded C", "GLSL", "JavaScript", "Go"] },
+    { "category": "Programming", "items": ["C++", "Python", "Embedded C", "GLSL", "JavaScript"] },
     { "category": "Robotics & Simulation", "items": ["ROS 2 (Jazzy)", "MuJoCo", "Kinematics & DH parameters", "Trajectory planning", "Real-time control", "Three.js", "WebGL", "GLSL shaders"] },
     { "category": "Machine Learning & Vision", "items": ["PyTorch", "scikit-learn", "NumPy", "OpenCV", "CNNs", "Semantic segmentation", "Vision transformers", "MATLAB", "Simulink"] },
     { "category": "Systems & Infrastructure", "items": ["Docker", "FastAPI", "Linux (Ubuntu)", "WSL2", "Git", "GitHub Actions", "Java 21 / Spring Boot", "ONNX Runtime", "Ansible", "MQTT", "Prometheus", "Grafana", "Loki"] },

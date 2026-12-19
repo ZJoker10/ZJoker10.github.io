@@ -69,25 +69,25 @@ All entries copied from `CV4` → COURSES & CERTIFICATIONS. Nothing added.
 ## Skills (`skills`)
 
 - Categories 1, 3, 5 and parts of 2/4: `CV4` → IT & TECHNICAL SKILLS.
-- Added from `PROFILE` / `GHREADME` / `GHAPI`: Go, JavaScript (from `PROFILE` stack + languages), MuJoCo,
+- Added from `PROFILE` / `GHREADME` / `GHAPI`: JavaScript (from `PROFILE` stack + languages), MuJoCo,
   Three.js, WebGL, GLSL, real-time control (from `PROFILE` + repos), GitHub Actions (from CI badges in `GHREADME`),
   Java 21 / Spring Boot, ONNX Runtime, Ansible, MQTT, Prometheus, Grafana, Loki (from `fleetops-*` repos' `GHREADME`/`GHAPI`),
   semantic segmentation, vision transformers, CNNs (from remote-sensing repos).
 
-### Skills audit (read-only; no entries deleted)
+### Skills audit (read-only record)
 
-| Skill | Evidence | Recommendation |
+| Skill | Evidence | Status |
 |---|---|---|
-| C++, Python, Embedded C, GLSL | `CV4` → Programming: C++, Python, Embedded C, GLSL; Embedded C also fits `rehab-exoskeleton` (`GHREADME`) | Keep |
-| ROS 2 (Jazzy), kinematics & DH, trajectory planning, real-time control | `CV4` + `trajectory-control-ros2`, `ik-arm-ros2`, `rehab-exoskeleton` (`GHREADME`) | Keep |
-| MuJoCo | `ik_moe`, `learned-tracking` (`GHREADME`) | Keep |
-| Three.js, WebGL, JavaScript | `PROFILE` stack + `drone-lab-v2`, `interactive-space-exploration`, this site | Keep |
-| PyTorch, scikit-learn, NumPy, OpenCV, CNNs, semantic segmentation | `CV4` + `remote-sensing-segmentation`, `distilml` (`GHREADME`) | Keep |
-| Vision transformers | `satellite-building-segmentation` → SatMAE++ ViT-L (`GHREADME`) | Keep |
-| MATLAB, Simulink, SolidWorks, TIA Portal, IO Factory, PLC programming | `CV4` → IT & Technical Skills / engineering tools | Keep |
-| Docker, FastAPI, Linux, WSL2, Git, GitHub Actions | `CV4` and/or `PROFILE`; GitHub Actions from CI config in `GHREADME` | Keep |
-| Java 21 / Spring Boot, ONNX Runtime, Ansible, MQTT, Prometheus, Grafana, Loki | `fleetops-*` repositories (`GHREADME`/`GHAPI`) | Keep |
-| **Go** | `PROFILE` stack/languages only; not in `CV4` and no reviewed repository README shows Go as a primary implementation language | **TODO(confirm)** — keep only if Zeyad confirms current confidence; otherwise remove from `skills[]`. Nothing deleted yet. |
+| C++, Python, Embedded C, GLSL | `CV4` → Programming: C++, Python, Embedded C, GLSL; Embedded C also fits `rehab-exoskeleton` (`GHREADME`) | Kept |
+| ROS 2 (Jazzy), kinematics & DH, trajectory planning, real-time control | `CV4` + `trajectory-control-ros2`, `ik-arm-ros2`, `rehab-exoskeleton` (`GHREADME`) | Kept |
+| MuJoCo | `ik_moe`, `learned-tracking` (`GHREADME`) | Kept |
+| Three.js, WebGL, JavaScript | `PROFILE` stack + `drone-lab-v2`, `interactive-space-exploration`, this site | Kept |
+| PyTorch, scikit-learn, NumPy, OpenCV, CNNs, semantic segmentation | `CV4` + `remote-sensing-segmentation`, `distilml` (`GHREADME`) | Kept |
+| Vision transformers | `satellite-building-segmentation` → SatMAE++ ViT-L (`GHREADME`) | Kept |
+| MATLAB, Simulink, SolidWorks, TIA Portal, IO Factory, PLC programming | `CV4` → IT & Technical Skills / engineering tools | Kept |
+| Docker, FastAPI, Linux, WSL2, Git, GitHub Actions | `CV4` and/or `PROFILE`; GitHub Actions from CI config in `GHREADME` | Kept |
+| Java 21 / Spring Boot, ONNX Runtime, Ansible, MQTT, Prometheus, Grafana, Loki | `fleetops-*` repositories (`GHREADME`/`GHAPI`) | Kept |
+| **Go** | `PROFILE` stack/languages only; not in `CV4` and no reviewed repository README shows Go as a primary implementation language | **Removed** from `skills[]` per user confirmation (2026-12-19). |
 
 ## Stations (`stations`)
 
@@ -160,11 +160,13 @@ projects. The profile README lists a few of these; they can be added later if ma
 ## Outdated / TODO
 
 - No `TODO(confirm)` markers remain in `profile.json` as of 2026-12-19. The markers in this file are the outstanding confirmations, listed below.
-- **TODO(confirm)** — licences for `ik_moe`, `ik_sim`, `vark-check`, `failure-mode-atlas` (currently hidden/blank in `profile.json`).
-- **TODO(confirm)** — explain the `09/2023 – now` experience gap after the HA Consulting internship ended in `11/2023`; no employment is invented to fill it.
-- **TODO(confirm)** — is the Tanta Elbow & Shoulder Rehabilitation Robot the same project as the public `rehab-exoskeleton` repository, or a separate graduation project? The site currently presents them as distinct entries sourced from `CV4` and `GHREADME`.
-- **TODO(confirm)** — `Go` in `skills[]` (see audit above); keep only if Zeyad confirms.
+- **TODO(confirm)** — licences for `ik_moe`, `ik_sim`, `vark-check`, `failure-mode-atlas` (currently hidden/blank in `profile.json`). Decision (2026-12-19): keep hidden.
+- **Resolved (2026-12-19, `USER`)** — experience gap: military service, `2023 – Early 2025` (as stated by Zeyad: “from 2023 to early 2025 i was doing the military service”). Added as a factual experience entry; no other details invented.
+- **Resolved (2026-12-19, `USER`)** — Tanta Elbow & Shoulder Rehabilitation Robot is a separate graduation project; `rehab-exoskeleton` remains a separate public repository entry.
+- **Resolved (2026-12-19, `USER`)** — `Go` removed from `skills[]` (profile-only evidence, no CV/repo evidence).
+- **Resolved (2026-12-19, `USER`)** — audio stays fully procedural (no recorded track).
+- **Resolved (2026-12-19, `USER`)** — `/` and `/cv/` remain self-canonical.
 - **TODO(confirm)** — easter-egg copy must be written in Zeyad's own voice before any personalised egg is added; only the benign three-honk response is active.
-- **TODO(confirm)** — whether to add a recorded ambient track; the shipped audio is fully procedural.
+- **TODO(confirm)** — hero paragraph revision requested; awaiting exact replacement text from Zeyad. Current text is factual and single-sourced.
 - `personal.availability` is presentation phrasing derived from context — adjust the wording if desired.
 - GoatCounter account for the `zjoker10` code needs to be created by the user before data appears.

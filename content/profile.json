@@ -1,0 +1,501 @@
+{
+  "meta": {
+    "siteUrl": "https://zjoker10.github.io",
+    "repo": "https://github.com/ZJoker10/ZJoker10.github.io",
+    "title": "Zeyad Kandil — AI & Robotics Engineer",
+    "description": "Portfolio of Zeyad Kandil, an AI & Robotics engineer in Rome working on inverse kinematics, motion control, computer vision and robot infrastructure. Explore the 3D workshop or switch to Fast view.",
+    "ogImage": "/og/og.png",
+    "updated": "2026-12-19"
+  },
+  "cv": {
+    "file": "/cv/Zeyad_Kandil_CV_v4.pdf",
+    "label": "Download CV",
+    "meta": "PDF · 1 page"
+  },
+  "personal": {
+    "name": "Zeyad Kandil",
+    "headline": "AI & Robotics Engineer",
+    "subheadline": "Mechatronics Engineer · MSc AI & Robotics at Sapienza University of Rome",
+    "location": "Rome, Italy",
+    "email": "zeyadwael464@gmail.com",
+    "github": "https://github.com/ZJoker10",
+    "githubHandle": "ZJoker10",
+    "linkedin": "https://www.linkedin.com/in/zeyadkandil/",
+    "citizenships": ["Italy", "Egypt"],
+    "workAuthorization": "Authorised to work in the EU — Italian citizen, no visa sponsorship required",
+    "languages": [
+      { "name": "Arabic", "level": "Native" },
+      { "name": "English", "level": "C1 — Professional" },
+      { "name": "Italian", "level": "A2 — Elementary" }
+    ],
+    "summary": "Mechatronics Engineer with hands-on expertise in robotics, embedded systems and industrial automation. Currently pursuing an MSc in Artificial Intelligence & Robotics at Sapienza University of Rome alongside a Master's in Artificial Intelligence at Rome Business School — bridging core engineering principles with advanced AI, control systems and data-driven methods. Trilingual communicator (English C1, Italian A2, Arabic native).",
+    "focus": [
+      "Machine learning for perception",
+      "Inverse kinematics",
+      "Motion control",
+      "Remote sensing"
+    ],
+    "availability": "Open to internships and graduate roles in robotics, computer vision and machine learning."
+  },
+  "about": {
+    "paragraphs": [
+      "I am a mechatronics engineer finishing an MSc in Artificial Intelligence & Robotics at Sapienza University of Rome, with a B.Sc. in Mechatronics Engineering from Tanta University (Egypt, 2023).",
+      "My work sits where mechanical systems meet learning: inverse kinematics for serial arms, trajectory generation and real-time control, semantic segmentation of satellite imagery, and the infrastructure that keeps a robot fleet observable and testable.",
+      "Most of what I build ships with a measurement attached — an IoU on a held-out split, an RMSE against a baseline, a list of tests that fail when isolation breaks. This site's 3D world and interactive tools are built the same way: everything is procedural, lazy-loaded and open source."
+    ],
+    "highlights": [
+      { "value": "0.8841", "label": "Test IoU — WHU building segmentation" },
+      { "value": "1.39 rad", "label": "RMSE — explainable MoE inverse kinematics" },
+      { "value": "143", "label": "Tests across 6 suites — ROS 2 trajectory control" },
+      { "value": "1 kHz", "label": "Real-time control loop — rehabilitation exoskeleton" }
+    ]
+  },
+  "education": [
+    {
+      "institution": "Sapienza University of Rome",
+      "degree": "MSc in Artificial Intelligence & Robotics",
+      "location": "Rome, Italy",
+      "start": "2025",
+      "end": "Present",
+      "notes": "Focus: machine learning, computer vision, deep learning for perception, and advanced robotic control."
+    },
+    {
+      "institution": "Rome Business School",
+      "degree": "Master's in Artificial Intelligence",
+      "location": "Rome, Italy",
+      "start": "10/2026",
+      "end": "Present",
+      "notes": "One-year master's programme, followed in parallel with the MSc."
+    },
+    {
+      "institution": "Tanta University",
+      "degree": "B.Sc. in Mechatronics Engineering",
+      "location": "Tanta, Egypt",
+      "start": "",
+      "end": "2023",
+      "notes": "Graduation project: Elbow & Shoulder Rehabilitation Robot (Grade: A+). Mechanical design in SolidWorks, DH-parameter kinematics, electrical system integration, full assembly and testing."
+    }
+  ],
+  "experience": [
+    {
+      "role": "Industrial Automation Intern (Practical Training)",
+      "org": "HA Consulting Group",
+      "location": "",
+      "start": "09/2023",
+      "end": "11/2023",
+      "bullets": [
+        "Completed three practical training programmes in industrial automation: Classic Control, PLC Basic Programming, and Electric Motor & Drive Programming.",
+        "Worked on hands-on engineering projects during the same period."
+      ]
+    },
+    {
+      "role": "Industrial Engineer Intern — HVAC & Fire Safety Systems",
+      "org": "New Surgeries Hospital",
+      "location": "Tanta, Egypt",
+      "start": "2020",
+      "end": "2021",
+      "bullets": [
+        "Maintained critical medical equipment and contributed to HVAC system design for a live medical-grade environment, ensuring strict compliance with healthcare safety regulations.",
+        "Reviewed and documented fire-safety integration plans collaboratively within a multidisciplinary engineering team."
+      ]
+    }
+  ],
+  "certifications": [
+    { "name": "Classic Control · PLC Basic Programming · Electric Motor & Drive Programming", "issuer": "HA Consulting Group", "date": "09/2023 – 11/2023" },
+    { "name": "Cyber Academy Fundamentals · Cyber Lab Rome visit", "issuer": "IBM SkillsBuild", "date": "11/2026" },
+    { "name": "AI on Campus Student Clash, BESTech Rome 26", "issuer": "Reply", "date": "11/2026" },
+    { "name": "Algorithms in C", "issuer": "Great Learning Academy", "date": "07/2023" },
+    { "name": "MATLAB Onramp", "issuer": "MathWorks", "date": "09/2022" },
+    { "name": "Scientific Computing with Python", "issuer": "freeCodeCamp", "date": "08/2022" },
+    { "name": "Python (Basic)", "issuer": "HackerRank", "date": "07/2022" },
+    { "name": "Embedded Systems Course (120 hr)", "issuer": "ST Smart", "date": "04/2022 – 07/2022" },
+    { "name": "Robotics Smart Technology", "issuer": "ST Smart", "date": "" }
+  ],
+  "skills": [
+    { "category": "Programming", "items": ["C++", "Python", "Embedded C", "GLSL", "JavaScript", "Go"] },
+    { "category": "Robotics & Simulation", "items": ["ROS 2 (Jazzy)", "MuJoCo", "Kinematics & DH parameters", "Trajectory planning", "Real-time control", "Three.js", "WebGL", "GLSL shaders"] },
+    { "category": "Machine Learning & Vision", "items": ["PyTorch", "scikit-learn", "NumPy", "OpenCV", "CNNs", "Semantic segmentation", "Vision transformers", "MATLAB", "Simulink"] },
+    { "category": "Systems & Infrastructure", "items": ["Docker", "FastAPI", "Linux (Ubuntu)", "WSL2", "Git", "GitHub Actions", "Java 21 / Spring Boot", "ONNX Runtime", "Ansible", "MQTT", "Prometheus", "Grafana", "Loki"] },
+    { "category": "CAD & Industrial Automation", "items": ["SolidWorks", "TIA Portal", "IO Factory", "PLC programming"] }
+  ],
+  "stations": [
+    {
+      "slug": "about",
+      "name": "About Me",
+      "zone": "Plaza",
+      "tagline": "Who I am and where I can work",
+      "icon": "id",
+      "projects": [],
+      "tool": null
+    },
+    {
+      "slug": "robot-arm",
+      "name": "Robot Arm",
+      "zone": "Robotics Bay",
+      "tagline": "Inverse kinematics, from PUMA 560 to ROS 2",
+      "icon": "arm",
+      "projects": ["ik-moe", "ik-arm-ros2", "ik-sim"],
+      "tool": "ik"
+    },
+    {
+      "slug": "control-rig",
+      "name": "Control Rig",
+      "zone": "Robotics Bay",
+      "tagline": "Trajectory generation, learning when models are wrong, staying safe at 1 kHz",
+      "icon": "control",
+      "projects": ["trajectory-control-ros2", "learned-tracking", "rehab-exoskeleton"],
+      "tool": "trajectory"
+    },
+    {
+      "slug": "satellite-dish",
+      "name": "Satellite Dish",
+      "zone": "Earth Observation",
+      "tagline": "Buildings and water from aerial imagery, segmented locally",
+      "icon": "dish",
+      "projects": ["remote-sensing-segmentation", "satellite-building-segmentation"],
+      "tool": "segmentation"
+    },
+    {
+      "slug": "ops-tower",
+      "name": "Ops Tower",
+      "zone": "Field Operations",
+      "tagline": "Telemetry, alerting, observability and read-only preflight for robot fleets",
+      "icon": "tower",
+      "projects": ["fleetops-backend", "fleetops-infra", "fleetops-inference", "ros2-demo-doctor"],
+      "tool": null
+    },
+    {
+      "slug": "arcade",
+      "name": "Arcade Cabinet",
+      "zone": "Graphics Lab",
+      "tagline": "Procedural WebGL worlds, built for the browser",
+      "icon": "arcade",
+      "projects": ["drone-lab-v2", "interactive-space-exploration"],
+      "tool": null
+    },
+    {
+      "slug": "study-terminal",
+      "name": "Study Terminal",
+      "zone": "Graphics Lab",
+      "tagline": "Machine learning from scratch and study tools that measure what works",
+      "icon": "terminal",
+      "projects": ["distilml", "vark-check", "failure-mode-atlas"],
+      "tool": "nn"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "ik-moe",
+      "title": "Explainable MoE Inverse Kinematics",
+      "station": "robot-arm",
+      "featured": true,
+      "short": "Mixture-of-experts inverse kinematics for the PUMA 560 that matches an MLP baseline while exposing how every joint angle is chosen.",
+      "summary": "A Mixture-of-Experts neural network for inverse kinematics on the PUMA 560 arm. Four MLP experts (3→128→128→6) learn local IK solution branches, with hard top-1 routing trained through a straight-through estimator, k-means geometric initialisation of the gating weights and an oracle auxiliary loss. It matches the single-MLP baseline while offering fully interpretable gating heatmaps.",
+      "results": [
+        { "value": "1.39 rad", "label": "RMSE — MLP baseline 1.40 rad" },
+        { "value": "4 experts", "label": "Utilisation 23 / 37 / 23 / 17% — no dead experts" },
+        { "value": "100%", "label": "Interpretable gating heatmaps" }
+      ],
+      "stack": ["Python", "PyTorch", "PUMA 560", "MuJoCo", "Three.js"],
+      "links": { "repo": "https://github.com/ZJoker10/ik_moe" },
+      "license": "No licence file"
+    },
+    {
+      "slug": "ik-arm-ros2",
+      "title": "6-DOF Inverse Kinematics ROS 2 Node",
+      "station": "robot-arm",
+      "featured": true,
+      "short": "A ROS 2 node that simulates a 6-DOF arm and solves IK with an SVD-based damped pseudo-inverse (Levenberg–Marquardt).",
+      "summary": "IKArmNode simulates a 6-DOF arm and computes inverse kinematics from a numerical Jacobian using the damped pseudo-inverse via SVD. Targets arrive on /target_pose or through the /compute_ik action; /joint_states and /ee_pose are published. Kinematics live in a static RobotModel library and are covered by tests.",
+      "results": [
+        { "value": "6-DOF", "label": "Arm model with FK, Jacobian and IK" },
+        { "value": "SVD", "label": "Damped pseudo-inverse (Levenberg–Marquardt)" },
+        { "value": "ROS 2", "label": "Topic + action interface" }
+      ],
+      "stack": ["C++", "ROS 2 Jazzy", "Eigen", "ament_cmake"],
+      "links": { "repo": "https://github.com/ZJoker10/ik-arm-inverse-kinematics-ros2-node" },
+      "license": "MIT"
+    },
+    {
+      "slug": "ik-sim",
+      "title": "MuJoCo Arm Simulation",
+      "station": "robot-arm",
+      "featured": false,
+      "short": "Standalone MuJoCo simulation backend that mirrors or drives the ik_arm ROS 2 node.",
+      "summary": "Companion simulator for ik_arm. In visualize mode it mirrors the node's /joint_states in MuJoCo; in physics mode it simulates dynamics and responds to /joint_commands.",
+      "results": [
+        { "value": "2 modes", "label": "Visualize (mirror) & physics (driven)" }
+      ],
+      "stack": ["Python", "MuJoCo", "ROS 2"],
+      "links": { "repo": "https://github.com/ZJoker10/ik_sim" },
+      "license": "No licence file"
+    },
+    {
+      "slug": "trajectory-control-ros2",
+      "title": "Trajectory Control for ROS 2",
+      "station": "control-rig",
+      "featured": true,
+      "short": "Five motion planners — trapezoidal, cubic, quintic, 7-phase S-curve and multi-segment — in one composable ROS 2 node.",
+      "summary": "A ROS 2 Jazzy package with five motion planners sharing one base class. A composable rclcpp node publishes joint commands at 100 Hz alongside full kinematic state, with NaN/Inf clamping, clock-jump detection, gtest unit and live-node integration tests, Google Benchmark timings and GitHub Actions CI.",
+      "results": [
+        { "value": "5", "label": "Motion planners" },
+        { "value": "100 Hz", "label": "Control loop" },
+        { "value": "143 tests", "label": "Across 6 test suites" }
+      ],
+      "stack": ["C++", "ROS 2 Jazzy", "rclcpp", "ament_cmake", "GoogleTest"],
+      "links": { "repo": "https://github.com/ZJoker10/trajectory-control-ros2" },
+      "license": "MIT"
+    },
+    {
+      "slug": "learned-tracking",
+      "title": "Learned Tracking",
+      "station": "control-rig",
+      "featured": true,
+      "short": "When classical control fails confidently: measuring where PD, computed torque and LQR break under model error — and why a learned residual is the target.",
+      "summary": "A benchmark of five analytic motion profiles against PD, computed-torque and time-varying LQR controllers on a MuJoCo planar two-link arm, with injected payload, friction and latency mismatch. With a correct model, computed torque and LQR cut RMSE about 7× versus PD; a 2 kg unmodelled payload erases that gain (55× worse); 10 ms of control latency flips the ranking by about 19×. The failure is measured, and the gap is the target for a learned residual policy.",
+      "results": [
+        { "value": "~7×", "label": "Computed torque & LQR vs PD — correct model" },
+        { "value": "55×", "label": "Worse with a 2 kg unmodelled payload" },
+        { "value": "~19×", "label": "LQR vs computed torque under 10 ms latency" }
+      ],
+      "stack": ["C++", "Python", "MuJoCo", "pybind11", "LQR"],
+      "links": { "repo": "https://github.com/ZJoker10/learned-tracking" },
+      "license": "MIT"
+    },
+    {
+      "slug": "rehab-exoskeleton",
+      "title": "RoboRehab Exoskeleton",
+      "station": "control-rig",
+      "featured": true,
+      "short": "Safety-first 1 kHz real-time control for an upper-limb rehabilitation exoskeleton built from repurposed car window motors.",
+      "summary": "Real-time C++ control for an affordable upper-limb rehabilitation exoskeleton built from repurposed car window motors: a deterministic 1 kHz loop, impedance and admittance control, E-stop, watchdog, joint limits, torque saturation, thermal monitoring, misalignment compensation and asynchronous telemetry. Safety is engineered into the control loop and tests, not only the documentation. Born out of the B.Sc. graduation project.",
+      "results": [
+        { "value": "1 kHz", "label": "Deterministic control loop" },
+        { "value": "E-stop", "label": "Watchdog · limits · thermal monitoring" },
+        { "value": "1–2 DOF", "label": "Impedance & admittance control" }
+      ],
+      "stack": ["C++", "Real-time control", "Impedance control", "Embedded"],
+      "links": { "repo": "https://github.com/ZJoker10/rehab-exoskeleton" },
+      "license": "MIT"
+    },
+    {
+      "slug": "remote-sensing-segmentation",
+      "title": "Remote Sensing Segmentation",
+      "station": "satellite-dish",
+      "featured": true,
+      "short": "Buildings and water from aerial imagery, locally: 0.8841 test IoU on WHU, tiled 512 px inference and a drag-and-drop upload app.",
+      "summary": "A PyTorch semantic segmentation pipeline for aerial and satellite imagery. A ResNet34 U-Net reaches 0.8841 test IoU (0.9385 F1) on WHU buildings; a two-head model segments buildings and water together at 0.7064 water IoU on LoveDA. Tiled 512 px inference handles large scenes, and a local drag-and-drop upload app means no image leaves the machine. Reports per-building footprint areas and shadow-based height when a shadow is present.",
+      "results": [
+        { "value": "0.8841", "label": "Test IoU — WHU buildings (0.9385 F1)" },
+        { "value": "0.7064", "label": "Water IoU — LoveDA two-head model" },
+        { "value": "512 px", "label": "Tiled inference for large scenes" }
+      ],
+      "stack": ["Python", "PyTorch", "OpenCV", "ResNet34 U-Net", "WHU", "LoveDA"],
+      "links": { "repo": "https://github.com/ZJoker10/remote-sensing-segmentation" },
+      "license": "MIT"
+    },
+    {
+      "slug": "satellite-building-segmentation",
+      "title": "Satellite Building Segmentation",
+      "station": "satellite-dish",
+      "featured": true,
+      "short": "SatMAE++ ViT-Large encoder with a SwinUNet decoder, SAM pseudo-labels and optional GNN refinement — 0.8083 test IoU on WHU.",
+      "summary": "Building footprint extraction with a SatMAE++ ViT-Large encoder and a SwinUNet decoder, trained with SAM pseudo-labels and optional GNN topology refinement. A multi-scale decoder upsamples from 16×16 back to 256×256 with encoder skip connections.",
+      "results": [
+        { "value": "0.8083", "label": "Test IoU — WHU" },
+        { "value": "ViT-L + SwinUNet", "label": "SatMAE++ encoder · SwinUNet decoder" },
+        { "value": "SAM", "label": "Pseudo-labels + optional GNN refinement" }
+      ],
+      "stack": ["Jupyter Notebook", "PyTorch", "SatMAE++", "SwinUNet"],
+      "links": { "repo": "https://github.com/ZJoker10/satellite-building-segmentation" },
+      "license": "MIT"
+    },
+    {
+      "slug": "fleetops-backend",
+      "title": "FleetOps Backend",
+      "station": "ops-tower",
+      "featured": true,
+      "short": "Java 21 + Spring Boot fleet telemetry, alerting and live SSE API with JWT RBAC, PostgreSQL, MQTT and Prometheus.",
+      "summary": "Robot-fleet telemetry, alerting and operations API built with Java 21 and Spring Boot 3.5. Devices stream sensor samples over REST or MQTT, server-side rules turn samples into alerts, operators acknowledge them, and every state change is pushed to connected clients over Server-Sent Events. Includes JWT RBAC, PostgreSQL and Prometheus metrics.",
+      "results": [
+        { "value": "Java 21", "label": "Spring Boot 3.5 · Spring Security" },
+        { "value": "REST · MQTT · SSE", "label": "Telemetry in, live events out" },
+        { "value": "JWT RBAC", "label": "PostgreSQL · Prometheus" }
+      ],
+      "stack": ["Java 21", "Spring Boot", "PostgreSQL", "MQTT", "SSE", "Docker"],
+      "links": { "repo": "https://github.com/ZJoker10/fleetops-backend" },
+      "license": "MIT"
+    },
+    {
+      "slug": "fleetops-infra",
+      "title": "FleetOps Infrastructure",
+      "station": "ops-tower",
+      "featured": true,
+      "short": "Docker Compose + Ansible infrastructure with a Caddy TLS edge, Prometheus/Grafana/Loki observability and tested restic restore drills.",
+      "summary": "Production-style Docker Compose + Ansible infrastructure for FleetOps: a Caddy TLS edge, Prometheus/Grafana/Loki/Alloy observability, restic backups with tested restore drills, and Linux hardening — automated with GitHub Actions.",
+      "results": [
+        { "value": "Caddy", "label": "TLS edge" },
+        { "value": "Prometheus · Grafana · Loki", "label": "Observability stack" },
+        { "value": "restic", "label": "Backups with tested restore drills" }
+      ],
+      "stack": ["Ansible", "Docker Compose", "Caddy", "Prometheus", "Grafana", "Loki", "restic"],
+      "links": { "repo": "https://github.com/ZJoker10/fleetops-infra" },
+      "license": "MIT"
+    },
+    {
+      "slug": "fleetops-inference",
+      "title": "FleetOps Inference",
+      "station": "ops-tower",
+      "featured": true,
+      "short": "FastAPI + ONNX Runtime microservice for robot telemetry anomaly detection and Remaining Useful Life estimation, with quantisation benchmarks.",
+      "summary": "FastAPI + ONNX Runtime microservice for robot telemetry anomaly detection and Remaining Useful Life estimation, with quantisation benchmarks and Prometheus metrics.",
+      "results": [
+        { "value": "ONNX Runtime", "label": "Anomaly detection + RUL estimation" },
+        { "value": "FastAPI", "label": "REST microservice · Prometheus metrics" },
+        { "value": "Quantisation", "label": "Benchmarked variants" }
+      ],
+      "stack": ["Python", "FastAPI", "ONNX Runtime", "scikit-learn", "Docker"],
+      "links": { "repo": "https://github.com/ZJoker10/fleetops-inference" },
+      "license": "MIT"
+    },
+    {
+      "slug": "ros2-demo-doctor",
+      "title": "ROS 2 Demo Doctor",
+      "station": "ops-tower",
+      "featured": true,
+      "short": "Bounded, read-only preflight for ROS 2 graphs: checks a node, a state topic and an action server, then writes a scrubbed receipt.",
+      "summary": "A bounded, read-only preflight checker for an already-running ROS 2 graph. It verifies one expected node, a state topic (optionally requiring fresh samples) and an optional action server, then writes a deterministic scrubbed receipt in Markdown, JSON or JUnit XML. It runs inside a loopback-only bubblewrap namespace with a fail-closed isolation preflight and never publishes, calls services, sends action goals, changes parameters or touches processes. Exit codes: 0 pass, 1 unmet checks, 2 invalid/unevaluable.",
+      "results": [
+        { "value": "47 tests", "label": "Unit tests · 14/14 acceptance checks" },
+        { "value": "v0.2.0", "label": "Released with design & threat model" },
+        { "value": "Read-only", "label": "Bubblewrap isolation, fail-closed" }
+      ],
+      "stack": ["Python", "ROS 2 Jazzy", "bubblewrap"],
+      "links": { "repo": "https://github.com/ZJoker10/ros2-demo-doctor" },
+      "license": "MIT"
+    },
+    {
+      "slug": "drone-lab-v2",
+      "title": "NEXUS-7 Drone Lab",
+      "station": "arcade",
+      "featured": true,
+      "short": "A cyberpunk drone testing facility in Three.js — every model, texture and animation generated procedurally in the browser.",
+      "summary": "A real-time 3D cyberpunk drone testing facility rendered in the browser with Three.js. No pre-built 3D assets: every model, texture and animation is procedurally generated or hand-coded — a 5-level hierarchical quadcopter scene graph, Canvas-generated colour, normal, roughness and emissive maps, custom shaders and neon lighting. Interactive Graphics course project at Sapienza University of Rome.",
+      "results": [
+        { "value": "100%", "label": "Procedural models & textures" },
+        { "value": "5 levels", "label": "Hierarchical quadcopter scene graph" },
+        { "value": "4 maps", "label": "Colour · normal · roughness · emissive" }
+      ],
+      "stack": ["JavaScript", "Three.js", "WebGL", "GLSL"],
+      "links": {
+        "repo": "https://github.com/ZJoker10/Drone_Lab_V2",
+        "demo": "https://zjoker10.github.io/Drone_Lab_V2/"
+      },
+      "license": "MIT"
+    },
+    {
+      "slug": "interactive-space-exploration",
+      "title": "Space Exploration Lab",
+      "station": "arcade",
+      "featured": true,
+      "short": "WebGL space exploration and satellite deployment lab with a hierarchical orbital system, articulated satellite and interactive GUI.",
+      "summary": "A WebGL space exploration and satellite deployment lab built with Three.js: a hierarchical orbital system, an articulated satellite with robotic arms and solar arrays, multiple light sources with shadows, PBR materials and a GUI for cameras, lights, colours and deployment animations. Interactive Graphics final project at Sapienza University of Rome.",
+      "results": [
+        { "value": "Three.js", "label": "Hierarchical orbital system + articulated satellite" },
+        { "value": "PBR", "label": "Canvas textures with optional PNG fallback" },
+        { "value": "GUI", "label": "Cameras · lights · deployment" }
+      ],
+      "stack": ["JavaScript", "Three.js", "WebGL", "Tween.js"],
+      "links": {
+        "repo": "https://github.com/ZJoker10/interactive-space-exploration",
+        "demo": "https://zjoker10.github.io/interactive-space-exploration/"
+      },
+      "license": "MIT"
+    },
+    {
+      "slug": "distilml",
+      "title": "distilML",
+      "station": "study-terminal",
+      "featured": true,
+      "short": "Train, compare and explain ML models built from scratch in pure NumPy — hand-written backpropagation, a CART tree and an interactive dashboard.",
+      "summary": "An interactive ML experimentation platform where the algorithms are implemented by hand in pure NumPy: linear and logistic regression, a two-layer neural network with hand-written backpropagation and a CART decision tree. Models are validated against scikit-learn and explained through an interactive dashboard for training, comparison and explainability.",
+      "results": [
+        { "value": "0 libraries", "label": "No TensorFlow, PyTorch or autograd" },
+        { "value": "4 models", "label": "Regression · logistic · MLP · CART" },
+        { "value": "NumPy", "label": "Hand-written forward & backward passes" }
+      ],
+      "stack": ["Python", "NumPy", "scikit-learn", "Visualization"],
+      "links": { "repo": "https://github.com/ZJoker10/distilml" },
+      "license": "MIT"
+    },
+    {
+      "slug": "vark-check",
+      "title": "VARK Check",
+      "station": "study-terminal",
+      "featured": true,
+      "short": "An AI study agent that tests learning preferences instead of assuming them: four formats, four quizzes, observed vs declared understanding.",
+      "summary": "An AI study agent that takes one topic from real course material, renders it in four formats (Visual, Aural, Read/write, Kinesthetic), quizzes the student after each, and shows which format actually produced understanding compared with what they declared. Answers are grounded in the course material and checked by code-level guardrails. Built for the Reply Student Tech Clash 2026 — AI on Campus (Level 2 · Build, Path B · Coding).",
+      "results": [
+        { "value": "4 formats", "label": "Visual · Aural · Read/write · Kinesthetic" },
+        { "value": "4 quizzes", "label": "Declared vs observed understanding" },
+        { "value": "2026", "label": "Reply Student Tech Clash — AI on Campus" }
+      ],
+      "stack": ["Python", "LLM", "Adaptive learning"],
+      "links": { "repo": "https://github.com/ZJoker10/vark-check" },
+      "license": "No licence file"
+    },
+    {
+      "slug": "failure-mode-atlas",
+      "title": "Failure-Mode Atlas",
+      "station": "study-terminal",
+      "featured": true,
+      "short": "A ranked, evidence-linked map of what a robotics course's exams are built to catch — every claim cites a document and page, no LLM calls.",
+      "summary": "A ranked, evidence-linked map of what the Sapienza Robotics 1 exams are built to catch, and a pipeline that refuses to say anything the documents do not support. Every claim cites a document and page; 17 rules, 27 entries, 82 tests, no LLM calls. Draft entry for the BESTech Student Tech Clash 2026 case study AI on Campus (team: Zeyad Kandil, Maxime Kerger, Berk Ateşlap, Angelica Corbalán).",
+      "results": [
+        { "value": "17 rules", "label": "27 entries · 82 tests · no LLM calls" },
+        { "value": "Cited", "label": "Every claim linked to a document + page" },
+        { "value": "BESTech 2026", "label": "AI on Campus draft entry" }
+      ],
+      "stack": ["Python", "Rule engine", "Document analysis"],
+      "links": { "repo": "https://github.com/ZJoker10/failure-mode-atlas" },
+      "license": "No licence file"
+    }
+  ],
+  "tools": [
+    {
+      "id": "ik",
+      "name": "Inverse Kinematics Playground",
+      "station": "robot-arm",
+      "relatedRepos": ["ik-arm-ros2", "ik-moe"],
+      "short": "Drag a target and watch analytical vs damped-least-squares IK solve for a planar arm.",
+      "explainer": "You are seeing a planar robot arm try to reach a target you control. The blue arm uses the closed-form (analytical) solution for a two-link chain; the coral arm starts from its current pose and walks toward the target with damped least squares on the Jacobian — the same iterative idea as the ROS 2 node's SVD damped pseudo-inverse. Joint limits are drawn as arcs. When the target leaves the reachable workspace, or the arm straightens out, the Jacobian loses rank and the singularity indicator lights up. Drag the target, change link lengths or tighten the joint limits to watch each solver cope."
+    },
+    {
+      "id": "segmentation",
+      "name": "Segmentation Viewer",
+      "station": "satellite-dish",
+      "relatedRepos": ["remote-sensing-segmentation", "satellite-building-segmentation"],
+      "short": "Real model predictions on aerial tiles: blend the mask, move the threshold, compute IoU live.",
+      "explainer": "You are seeing real predictions from the remote-sensing models on aerial tiles. On the WHU building tile you can blend the predicted probability map over the input image, move the decision threshold and watch precision, recall and IoU against the ground truth recompute live — the repository reports 0.8841 test IoU for the full ResNet34 U-Net. The LoveDA tile shows the two-head model's building and water classes. Error view colours correct pixels green, false positives coral and missed buildings amber so you can see where the threshold trades one for the other."
+    },
+    {
+      "id": "trajectory",
+      "name": "Trajectory Profile Playground",
+      "station": "control-rig",
+      "relatedRepos": ["trajectory-control-ros2"],
+      "short": "Plot the five planners from the ROS 2 package and tune duration and limits live.",
+      "explainer": "You are seeing the five motion profiles from the ROS 2 trajectory package — trapezoidal, cubic, quintic, 7-phase S-curve and multi-segment — as position, velocity, acceleration and jerk curves over one 0 → 1 move. Cubic and quintic take a fixed duration T; trapezoidal and S-curve derive their duration from the velocity, acceleration and jerk limits you set; multi-segment moves through intermediate waypoints and stops at each one. Dashed lines mark your limits. Switch the S-curve to a tight jerk limit to see it fall back to a triangular acceleration profile, the same regime the C++ planner selects."
+    },
+    {
+      "id": "nn",
+      "name": "Neural Network Explainer",
+      "station": "study-terminal",
+      "relatedRepos": ["distilml"],
+      "short": "Train a tiny MLP in the browser: decision boundary, weights and live activations.",
+      "explainer": "You are seeing a small two-layer neural network learn a 2D classification problem in your browser. Edges are weights — cyan positive, coral negative, thickness is magnitude — and each neuron's fill shows its activation for the probe point (move the crosshair or click the plot). Pick a dataset, change hidden units, learning rate and epochs, press Train, and the decision boundary forms as hand-written backpropagation updates the weights — the same two-layer setup implemented in NumPy in distilML. With zero hidden units the model is linear and XOR is impossible; add neurons and watch it bend."
+    }
+  ],
+  "analytics": {
+    "goatcounterCode": "zjoker10"
+  }
+}

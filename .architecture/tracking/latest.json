@@ -1,6 +1,6 @@
 {
   "generator": "scripts/architecture.mjs (Cartograph-compatible structural snapshot)",
-  "generatedAt": "2026-12-19T14:54:57.749Z",
+  "generatedAt": "2026-12-19T17:50:19.542Z",
   "project": "zjoker10.github.io",
   "version": "1.0.0",
   "layers": {
@@ -10,7 +10,7 @@
     },
     "build-scripts": {
       "files": 6,
-      "bytes": 87631
+      "bytes": 87655
     },
     "ci": {
       "files": 2,
@@ -18,11 +18,11 @@
     },
     "config": {
       "files": 7,
-      "bytes": 68968
+      "bytes": 68042
     },
     "content": {
       "files": 2,
-      "bytes": 50050
+      "bytes": 50034
     },
     "lib": {
       "files": 2,
@@ -34,7 +34,7 @@
     },
     "tests": {
       "files": 6,
-      "bytes": 59742
+      "bytes": 59853
     },
     "tools": {
       "files": 6,
@@ -532,7 +532,7 @@
     {
       "path": "scripts/content.ts",
       "kind": "ts",
-      "bytes": 6410,
+      "bytes": 6403,
       "lines": 192,
       "layer": "build-scripts",
       "deps": [],
@@ -543,7 +543,7 @@
     {
       "path": "scripts/html.ts",
       "kind": "ts",
-      "bytes": 36835,
+      "bytes": 36866,
       "lines": 738,
       "layer": "build-scripts",
       "deps": [
@@ -566,8 +566,8 @@
     {
       "path": "tests/e2e/smoke.spec.ts",
       "kind": "ts",
-      "bytes": 32512,
-      "lines": 652,
+      "bytes": 32623,
+      "lines": 653,
       "layer": "tests",
       "deps": [],
       "externals": [
@@ -648,15 +648,15 @@
     {
       "path": "content/SOURCES.md",
       "kind": "md",
-      "bytes": 13990,
-      "lines": 171,
+      "bytes": 14181,
+      "lines": 173,
       "layer": "content"
     },
     {
       "path": "content/profile.json",
       "kind": "json",
-      "bytes": 36060,
-      "lines": 557,
+      "bytes": 35853,
+      "lines": 565,
       "layer": "content"
     },
     {
@@ -676,8 +676,8 @@
     {
       "path": "index.html",
       "kind": "html",
-      "bytes": 62712,
-      "lines": 608,
+      "bytes": 61786,
+      "lines": 615,
       "layer": "config"
     },
     {

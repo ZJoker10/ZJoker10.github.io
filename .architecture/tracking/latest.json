@@ -1,6 +1,6 @@
 {
   "generator": "scripts/architecture.mjs (Cartograph-compatible structural snapshot)",
-  "generatedAt": "2026-12-19T11:02:51.544Z",
+  "generatedAt": "2026-12-19T11:34:38.641Z",
   "project": "zjoker10.github.io",
   "version": "1.0.0",
   "layers": {
@@ -9,8 +9,8 @@
       "bytes": 15913
     },
     "build-scripts": {
-      "files": 5,
-      "bytes": 55646
+      "files": 6,
+      "bytes": 77451
     },
     "ci": {
       "files": 2,
@@ -18,7 +18,7 @@
     },
     "config": {
       "files": 7,
-      "bytes": 60988
+      "bytes": 61048
     },
     "content": {
       "files": 2,
@@ -50,7 +50,7 @@
     }
   },
   "counts": {
-    "files": 47,
+    "files": 48,
     "imports": 55
   },
   "entryPoints": [
@@ -445,6 +445,19 @@
       ]
     },
     {
+      "path": "scripts/capture.mjs",
+      "kind": "mjs",
+      "bytes": 21805,
+      "lines": 531,
+      "layer": "build-scripts",
+      "deps": [],
+      "externals": [
+        "@playwright/test",
+        "chrome-launcher",
+        "lighthouse"
+      ]
+    },
+    {
       "path": "scripts/content.ts",
       "kind": "ts",
       "bytes": 5236,
@@ -615,8 +628,8 @@
     {
       "path": "package.json",
       "kind": "json",
-      "bytes": 1617,
-      "lines": 51,
+      "bytes": 1677,
+      "lines": 52,
       "layer": "config"
     },
     {

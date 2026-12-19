@@ -33,8 +33,11 @@ npm run preview    # serve dist/ on http://127.0.0.1:4173
 | `npm run test` | Vitest unit tests (`tests/unit`, 52 tests). |
 | `npm run test:e2e` | Playwright smoke suite (`tests/e2e`, 16 tests). |
 | `npm run lighthouse` | Lighthouse gate on `/cv/` (desktop, thresholds ≥ 90 performance / accessibility / SEO). `-- --world` also reports `/`; `-- --all` adds a project page gate. |
+| `npm run capture` | Builds, then runs `scripts/capture.mjs`: saves the 11 repeatable screenshots (loader, spawn, all 7 stations, mobile spawn + mobile Fast view), `console-errors.json` and Lighthouse JSON reports into `capture-output/` with an `index.html` overview. |
 | `npm run architecture` | Writes the structure snapshot to `.architecture/tracking/latest.json`. |
 | `npm run verify` | Full gate: lint → typecheck → unit → build → e2e → lighthouse → architecture. |
+
+`npm run capture` uses headless Chromium with SwiftShader software WebGL (`--enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader --ignore-gpu-blocklist --no-sandbox`) and holds the Rapier WASM request so the loading screen is captured at its physics step. Frame rates measured this way are **not** representative of real GPU performance. Pass `-- --out <dir>` to choose another output folder or `-- --no-lighthouse` to skip the audits; `node scripts/capture.mjs` re-captures the current `dist/` without rebuilding. `capture-output/` and `capture-output.zip` are git-ignored.
 
 `npm run test:e2e` automatically starts `npm run preview` (or reuses a running server on port 4173) and needs a Chromium binary. The Playwright config reuses a locally cached Chromium (`chromium-1248`) when present, or `PLAYWRIGHT_CHROMIUM_EXECUTABLE`; on CI `npx playwright install chromium` provides the managed one.
 
@@ -125,7 +128,7 @@ Tools load lazily from `src/tools/registry.ts` only when opened.
 
 ```
 content/            profile.json (source of truth) + SOURCES.md (fact map)
-scripts/            content schema, HTML templates + generator, lighthouse gate, architecture snapshot
+scripts/            content schema, HTML templates + generator, lighthouse gate, capture script, architecture snapshot
 src/
   main.ts           world page bootstrap, fast-mode toggle, deep links, global keys
   fast.ts           standalone Fast view entry (/cv/)

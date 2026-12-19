@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lighthouse": "node scripts/lighthouse.mjs",
+    "capture": "npm run build && node scripts/capture.mjs",
     "verify": "npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e && npm run lighthouse && npm run architecture",
     "architecture": "node scripts/architecture.mjs"
   },

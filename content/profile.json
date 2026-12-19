@@ -28,7 +28,7 @@
       { "name": "English", "level": "C1 — Professional" },
       { "name": "Italian", "level": "A2 — Elementary" }
     ],
-    "summary": "Mechatronics engineer building tested robotics and AI systems: ROS 2 trajectory control with 143 tests across six suites, a 1 kHz real-time control loop for a rehabilitation exoskeleton, 0.8841 test IoU for WHU building segmentation, and explainable mixture-of-experts inverse kinematics that matches the single-MLP baseline. Also ships the FleetOps robot-fleet stack — Java 21/Spring Boot telemetry and alerting, FastAPI + ONNX Runtime inference, and Docker/Ansible observability. Currently pursuing an MSc in Artificial Intelligence & Robotics at Sapienza University of Rome alongside a Master's in Artificial Intelligence at Rome Business School. Trilingual communicator (English C1, Italian A2, Arabic native).",
+    "summary": "I build robotics and AI systems and measure them: ROS 2 trajectory control with 143 tests, a 1 kHz control loop for a rehabilitation exoskeleton, building segmentation at 0.8841 test IoU, and explainable mixture-of-experts inverse kinematics that matches its MLP baseline. I also built FleetOps, a robot-fleet stack for telemetry, inference and observability.",
     "focus": [
       "Machine learning for perception",
       "Inverse kinematics",

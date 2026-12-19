@@ -1,6 +1,6 @@
 {
   "generator": "scripts/architecture.mjs (Cartograph-compatible structural snapshot)",
-  "generatedAt": "2026-12-19T08:37:45.988Z",
+  "generatedAt": "2026-12-19T11:02:51.544Z",
   "project": "zjoker10.github.io",
   "version": "1.0.0",
   "layers": {
@@ -10,15 +10,15 @@
     },
     "build-scripts": {
       "files": 5,
-      "bytes": 55623
+      "bytes": 55646
     },
     "ci": {
       "files": 2,
-      "bytes": 3212
+      "bytes": 2997
     },
     "config": {
       "files": 7,
-      "bytes": 60965
+      "bytes": 60988
     },
     "content": {
       "files": 2,
@@ -30,11 +30,11 @@
     },
     "styles": {
       "files": 2,
-      "bytes": 47229
+      "bytes": 47279
     },
     "tests": {
       "files": 5,
-      "bytes": 37424
+      "bytes": 38313
     },
     "tools": {
       "files": 6,
@@ -185,8 +185,8 @@
     {
       "path": "src/styles/world.css",
       "kind": "css",
-      "bytes": 27418,
-      "lines": 1405,
+      "bytes": 27468,
+      "lines": 1409,
       "layer": "styles"
     },
     {
@@ -458,7 +458,7 @@
     {
       "path": "scripts/html.ts",
       "kind": "ts",
-      "bytes": 29682,
+      "bytes": 29705,
       "lines": 611,
       "layer": "build-scripts",
       "deps": [
@@ -481,8 +481,8 @@
     {
       "path": "tests/e2e/smoke.spec.ts",
       "kind": "ts",
-      "bytes": 18306,
-      "lines": 365,
+      "bytes": 19195,
+      "lines": 386,
       "layer": "tests",
       "deps": [],
       "externals": [
@@ -560,8 +560,8 @@
     {
       "path": ".github/workflows/ci.yml",
       "kind": "yml",
-      "bytes": 1895,
-      "lines": 79,
+      "bytes": 1680,
+      "lines": 75,
       "layer": "ci"
     },
     {
@@ -574,7 +574,7 @@
     {
       "path": "index.html",
       "kind": "html",
-      "bytes": 54769,
+      "bytes": 54792,
       "lines": 571,
       "layer": "config"
     },

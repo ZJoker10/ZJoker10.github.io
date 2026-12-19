@@ -17,12 +17,32 @@ function collectErrors(page: Page): string[] {
   return errors;
 }
 
+/** True while either Fast-view control (loading screen or world HUD) is visible. */
+async function fastViewControlVisible(page: Page): Promise<boolean> {
+  return (await page.locator('#loading-fast').isVisible()) || (await page.locator('#btn-fast').isVisible());
+}
+
+/**
+ * Click whichever Fast-view control is showing: the loader's button, or the
+ * HUD button if the world finished booting while the test was looking.
+ */
+async function clickFastView(page: Page): Promise<void> {
+  const loadingFast = page.locator('#loading-fast');
+  const hudFast = page.locator('#btn-fast');
+  await expect(async () => {
+    if (await loadingFast.isVisible()) {
+      await loadingFast.click({ timeout: 750 });
+    } else {
+      await hudFast.click({ timeout: 750 });
+    }
+  }).toPass({ timeout: 15_000 });
+}
+
 test.describe('Fast view & first paint', () => {
   test('a Fast view control is visible within 2 seconds of navigation', async ({ page }) => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     const started = Date.now();
-    const fast = page.locator('#loading-fast, #btn-fast').first();
-    await expect(fast).toBeVisible({ timeout: 2000 });
+    await expect.poll(() => fastViewControlVisible(page), { timeout: 2000 }).toBe(true);
     expect(Date.now() - started).toBeLessThan(2000);
     // Real HTML content (Fast view) is in the DOM immediately, even before the world boots.
     await expect(page.locator('#fast-view')).toContainText('Zeyad Kandil');
@@ -301,10 +321,9 @@ test.describe('Fallbacks, mobile & reduced motion', () => {
     const page = await context.newPage();
     const errors = collectErrors(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    const fast = page.locator('#loading-fast:visible, #btn-fast:visible').first();
-    await expect(fast).toBeVisible({ timeout: 2000 });
+    await expect.poll(() => fastViewControlVisible(page), { timeout: 2000 }).toBe(true);
     // The Fast view on mobile is usable immediately.
-    await fast.click();
+    await clickFastView(page);
     await expect(page.locator('#fast-view')).toBeVisible();
     await expect(page.locator('#fv-h1')).toHaveText('Zeyad Kandil');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -316,6 +335,8 @@ test.describe('Fallbacks, mobile & reduced motion', () => {
     await expect(page.locator('#hud-touch')).toHaveCSS('display', 'flex');
     await expect(page.locator('#joystick')).toBeVisible();
     await expect(page.locator('#hud-map')).toBeHidden();
+    // On narrow screens the button label collapses to an icon; it must stay named.
+    await expect(page.locator('#btn-fast')).toHaveAccessibleName(/fast view/i);
     expect(errors).toEqual([]);
     await context.close();
   });

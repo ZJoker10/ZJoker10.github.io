@@ -105,6 +105,10 @@
   pointer-events: none;
 }
 
+.loading[hidden] {
+  display: none !important;
+}
+
 .loading-card {
   width: min(100%, 540px);
   padding: 1.8rem 1.7rem 1.5rem;

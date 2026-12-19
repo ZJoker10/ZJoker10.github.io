@@ -479,7 +479,7 @@ export function renderWorldPage(p: Profile): string {
         <span class="brand-text"><strong>${esc(per.name)}</strong><small>${esc(per.headline)}</small></span>
       </a>
       <div class="hud-actions">
-        <button type="button" class="btn btn-primary btn-fast" id="btn-fast" data-action="fast-view" data-gc="fast-view-toggle" data-gc-title="Fast view from world">${icon('bolt', 17)}<span>Fast view</span></button>
+        <button type="button" class="btn btn-primary btn-fast" id="btn-fast" data-action="fast-view" data-gc="fast-view-toggle" data-gc-title="Fast view from world" aria-label="Fast view">${icon('bolt', 17)}<span>Fast view</span></button>
         <button type="button" class="btn btn-icon" id="btn-stations" aria-haspopup="dialog" aria-controls="stations-menu" title="Stations (Q)" aria-label="Stations menu">${icon('stations')}</button>
         <button type="button" class="btn btn-icon" id="btn-theme" aria-pressed="false" title="Night mode (N)" aria-label="Switch to night mode">${icon('moon')}</button>
         <button type="button" class="btn btn-icon" id="btn-sound" aria-pressed="false" title="Sound on (O)" aria-label="Turn sound on">${icon('mute')}</button>

@@ -19,4 +19,4 @@ C:*
 
 # Generated visual + Lighthouse capture output (`npm run capture`)
 /capture-output/
-/capture-output.zip
+/capture-output*.zip

@@ -152,8 +152,8 @@ projects. The profile README lists a few of these; they can be added later if ma
 
 ## Analytics (`analytics`)
 
-- GoatCounter, cookieless. Site code `zjoker10` — chosen by the user (`USER`), pending creation of
-  the GoatCounter account at `https://zjoker10.goatcounter.com`. If the code differs, change
+- GoatCounter, cookieless. Site code `zjoker10` — chosen by the user (`USER`); the account at
+  `https://zjoker10.goatcounter.com` exists (verified 2026-12-20). If the code changes, update
   `analytics.goatcounterCode`; an empty string disables analytics entirely.
 - Events tracked (restricted set, `USER`): `cv-download`, `fast-view-toggle`, project-panel opens, `contact-email`, `contact-github`, `contact-linkedin`. Station and tool opens are deliberately **not** tracked.
 
@@ -167,6 +167,7 @@ projects. The profile README lists a few of these; they can be added later if ma
 - **Resolved (2026-12-19, `USER`)** — audio stays fully procedural (no recorded track).
 - **Resolved (2026-12-19, `USER`)** — `/` and `/cv/` remain self-canonical.
 - **TODO(confirm)** — easter-egg copy must be written in Zeyad's own voice before any personalised egg is added; only the benign three-honk response is active.
-- **TODO(confirm)** — hero paragraph revision requested; awaiting exact replacement text from Zeyad. Current text is factual and single-sourced.
+- **Resolved (2026-12-20, `USER`)** — hero paragraph replaced with Zeyad's exact text (`profile.summary`): "I build robotics and AI systems and measure them: ROS 2 trajectory control with 143 tests, a 1 kHz control loop for a rehabilitation exoskeleton, building segmentation at 0.8841 test IoU, and explainable mixture-of-experts inverse kinematics that matches its MLP baseline. I also built FleetOps, a robot-fleet stack for telemetry, inference and observability." Every figure is single-sourced from the projects below.
 - `personal.availability` is presentation phrasing derived from context — adjust the wording if desired.
-- GoatCounter account for the `zjoker10` code needs to be created by the user before data appears.
+- **Resolved (2026-12-20)** — canonical/site URLs stay on `zjoker10.github.io`: GitHub Pages user-site URLs follow the account name, so `zeyadkandil.github.io` returns 404 until the account is renamed or a custom domain is configured. Metadata, sitemap, robots and tests were reverted to match.
+- **Resolved (2026-12-20)** — the "Read the source on GitHub" links pointed at `github.com/ZJoker10/zeyadkandil.io`, a repository that does not exist; they now point at `github.com/ZJoker10/ZJoker10.github.io`. `npm run check:links` guards this class of bug in CI.

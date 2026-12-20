@@ -35,9 +35,10 @@ npm run preview    # serve dist/ on http://127.0.0.1:4173
 | `npm run lighthouse` | Lighthouse gate on `/cv/` (desktop + mobile, thresholds ≥ 90 for performance, accessibility, best practices and SEO). `-- --world` also reports `/`; `-- --all` adds a project page gate. |
 | `npm run capture` | Builds, then runs `scripts/capture.mjs`: saves repeatable screenshots (loader, spawn, all 7 stations, physics props, achievements, Behind the scenes, timed-course gates, mobile spawn + mobile Fast view), `console-errors.json` and Lighthouse JSON reports into `capture-output/` with an `index.html` overview. |
 | `npm run architecture` | Writes the structure snapshot to `.architecture/tracking/latest.json`. |
+| `npm run check:links` | Checks every external URL in `content/profile.json` and the built `dist/` HTML. Fails on 404/410 and unreachable hosts; reports bot-protected hosts (LinkedIn answers 999) as skipped. |
 | `npm run verify` | Full gate: lint → typecheck → unit → build → e2e → lighthouse → architecture. |
 
-`npm run capture` uses headless Chromium with SwiftShader software WebGL (`--enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader --ignore-gpu-blocklist --no-sandbox`) and holds the Rapier WASM request so the loading screen is captured at its physics step. Frame rates measured this way are **not** representative of real GPU performance. Pass `-- --out <dir>` to choose another output folder or `-- --no-lighthouse` to skip the audits; `node scripts/capture.mjs` re-captures the current `dist/` without rebuilding. `capture-output/` and `capture-output.zip` are git-ignored.
+`npm run capture` uses headless Chromium with SwiftShader software WebGL (`--enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader --ignore-gpu-blocklist --no-sandbox`) and holds the Rapier WASM request so the loading screen is captured at its physics step. Frame rates measured this way are **not** representative of real GPU performance. Pass `-- --out <dir>` to choose another output folder or `-- --no-lighthouse` to skip the audits; `node scripts/capture.mjs` re-captures the current `dist/` without rebuilding. `capture-output/` and `capture-output*.zip` are git-ignored.
 
 `npm run test:e2e` automatically starts `npm run preview` (or reuses a running server on port 4173) and needs a Chromium binary. The Playwright config reuses a locally cached Chromium (`chromium-1248`) when present, or `PLAYWRIGHT_CHROMIUM_EXECUTABLE`; on CI `npx playwright install chromium` provides the managed one.
 
@@ -117,7 +118,7 @@ Tools load lazily from `src/tools/registry.ts` only when opened.
 ## Deployment
 
 - **GitHub Pages** serves the `dist/` artifact from the `main` branch via `.github/workflows/deploy.yml` (build → `actions/configure-pages` → `upload-pages-artifact` → `deploy-pages`).
-- `.github/workflows/ci.yml` runs on pushes to `main`, pull requests and manual dispatch: content → lint → typecheck → unit → build → Playwright e2e → Lighthouse gate → architecture snapshot check.
+- `.github/workflows/ci.yml` runs on pushes to `main`, pull requests and manual dispatch: content → lint → typecheck → unit → build → link check → Playwright e2e → Lighthouse gate → architecture snapshot check.
 - `public/.nojekyll` is included so Pages serves hashed assets as-is.
 - Custom 404: `public/404.html` is copied to `dist/404.html` and served by Pages for unknown paths, linking back to `/`, `/cv/` and featured projects.
 
@@ -190,4 +191,4 @@ Key content fields:
 
 ## License
 
-Site code: MIT. Third-party components and content: see [`ASSETS.md`](ASSETS.md). CV and personal content © Zeyad Kandil.
+Site code: MIT — see [`LICENSE`](LICENSE). Third-party components and content: see [`ASSETS.md`](ASSETS.md). CV and personal content © Zeyad Kandil.

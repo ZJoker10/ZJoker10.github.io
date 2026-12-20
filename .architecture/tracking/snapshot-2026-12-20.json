@@ -1,6 +1,6 @@
 {
   "generator": "scripts/architecture.mjs (Cartograph-compatible structural snapshot)",
-  "generatedAt": "2026-12-20T04:19:29.492Z",
+  "generatedAt": "2026-12-20T06:37:48.643Z",
   "project": "zjoker10.github.io",
   "version": "1.0.0",
   "layers": {
@@ -9,20 +9,20 @@
       "bytes": 24537
     },
     "build-scripts": {
-      "files": 6,
-      "bytes": 87655
+      "files": 7,
+      "bytes": 93316
     },
     "ci": {
       "files": 2,
-      "bytes": 2997
+      "bytes": 3098
     },
     "config": {
       "files": 7,
-      "bytes": 68042
+      "bytes": 68093
     },
     "content": {
       "files": 2,
-      "bytes": 50034
+      "bytes": 50876
     },
     "lib": {
       "files": 2,
@@ -34,7 +34,7 @@
     },
     "tests": {
       "files": 6,
-      "bytes": 59853
+      "bytes": 60326
     },
     "tools": {
       "files": 6,
@@ -50,7 +50,7 @@
     }
   },
   "counts": {
-    "files": 56,
+    "files": 57,
     "imports": 72
   },
   "entryPoints": [
@@ -530,6 +530,15 @@
       ]
     },
     {
+      "path": "scripts/check-links.mjs",
+      "kind": "mjs",
+      "bytes": 5661,
+      "lines": 169,
+      "layer": "build-scripts",
+      "deps": [],
+      "externals": []
+    },
+    {
       "path": "scripts/content.ts",
       "kind": "ts",
       "bytes": 6403,
@@ -566,8 +575,8 @@
     {
       "path": "tests/e2e/smoke.spec.ts",
       "kind": "ts",
-      "bytes": 32623,
-      "lines": 653,
+      "bytes": 33096,
+      "lines": 664,
       "layer": "tests",
       "deps": [],
       "externals": [
@@ -648,8 +657,8 @@
     {
       "path": "content/SOURCES.md",
       "kind": "md",
-      "bytes": 14181,
-      "lines": 173,
+      "bytes": 15023,
+      "lines": 174,
       "layer": "content"
     },
     {
@@ -662,8 +671,8 @@
     {
       "path": ".github/workflows/ci.yml",
       "kind": "yml",
-      "bytes": 1680,
-      "lines": 75,
+      "bytes": 1781,
+      "lines": 78,
       "layer": "ci"
     },
     {
@@ -717,8 +726,8 @@
     {
       "path": "package.json",
       "kind": "json",
-      "bytes": 1677,
-      "lines": 52,
+      "bytes": 1728,
+      "lines": 53,
       "layer": "config"
     },
     {

@@ -1,6 +1,6 @@
 # Zeyad Kandil — Interactive 3D Portfolio
 
-A Bruno Simon–inspired, game-like 3D workshop portfolio with a **Fast view** conventional portfolio that is always one click (or `F`) away. Deployed at **https://zeyadkandil.github.io**.
+A Bruno Simon–inspired, game-like 3D workshop portfolio with a **Fast view** conventional portfolio that is always one click (or `F`) away. Deployed at **https://zjoker10.github.io**.
 
 **About this project**: Interactive 3D portfolio and Fast-view CV for Zeyad Kandil — a 3D game-like world (Three.js, Rapier, Web Audio) with a conventional CV view at `/cv/`. Features physical rover driving, procedural audio, gears/achievements/course, and content edits across 7 phases.
 - **Fast view (`/cv/`)** — the same content as clean semantic HTML: hero, about, experience, education, skills, featured projects, a collapsed “More projects” list, a Behind the scenes section, contact and CV download. Also available in place from the world via **Fast view** in the HUD, the loading screen, or the `F` key.

@@ -124,12 +124,12 @@ describe('generated pages and metadata', () => {
 
   it('sitemap lists home, cv and every project on the canonical origin', () => {
     const sitemap = readFileSync(resolve(root, 'public/sitemap.xml'), 'utf8');
-    expect(sitemap).toContain('https://zeyadkandil.github.io/</loc>');
-    expect(sitemap).toContain('https://zeyadkandil.github.io/cv/</loc>');
+    expect(sitemap).toContain('https://zjoker10.github.io/</loc>');
+    expect(sitemap).toContain('https://zjoker10.github.io/cv/</loc>');
     for (const p of profile.projects) {
-      expect(sitemap).toContain(`https://zeyadkandil.github.io/projects/${p.slug}/</loc>`);
+      expect(sitemap).toContain(`https://zjoker10.github.io/projects/${p.slug}/</loc>`);
     }
     const robots = readFileSync(resolve(root, 'public/robots.txt'), 'utf8');
-    expect(robots).toContain('Sitemap: https://zeyadkandil.github.io/sitemap.xml');
+    expect(robots).toContain('Sitemap: https://zjoker10.github.io/sitemap.xml');
   });
 });

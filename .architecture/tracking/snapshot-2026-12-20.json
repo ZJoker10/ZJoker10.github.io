@@ -1,0 +1,1034 @@
+{
+  "generator": "scripts/architecture.mjs (Cartograph-compatible structural snapshot)",
+  "generatedAt": "2026-12-20T04:19:29.492Z",
+  "project": "zjoker10.github.io",
+  "version": "1.0.0",
+  "layers": {
+    "app": {
+      "files": 4,
+      "bytes": 24537
+    },
+    "build-scripts": {
+      "files": 6,
+      "bytes": 87655
+    },
+    "ci": {
+      "files": 2,
+      "bytes": 2997
+    },
+    "config": {
+      "files": 7,
+      "bytes": 68042
+    },
+    "content": {
+      "files": 2,
+      "bytes": 50034
+    },
+    "lib": {
+      "files": 2,
+      "bytes": 15339
+    },
+    "styles": {
+      "files": 2,
+      "bytes": 53430
+    },
+    "tests": {
+      "files": 6,
+      "bytes": 59853
+    },
+    "tools": {
+      "files": 6,
+      "bytes": 70997
+    },
+    "ui": {
+      "files": 4,
+      "bytes": 28205
+    },
+    "world": {
+      "files": 15,
+      "bytes": 157524
+    }
+  },
+  "counts": {
+    "files": 56,
+    "imports": 72
+  },
+  "entryPoints": [
+    {
+      "name": "world page",
+      "file": "index.html",
+      "script": "src/main.ts"
+    },
+    {
+      "name": "Fast view (standalone)",
+      "file": "cv/index.html",
+      "script": "src/fast.ts"
+    },
+    {
+      "name": "content pipeline",
+      "file": "scripts/build-content.ts"
+    },
+    {
+      "name": "lighthouse gate",
+      "file": "scripts/lighthouse.mjs"
+    },
+    {
+      "name": "structure snapshot",
+      "file": "scripts/architecture.mjs"
+    }
+  ],
+  "contentPipeline": {
+    "source": "content/profile.json",
+    "schema": "scripts/content.ts",
+    "generator": "scripts/build-content.ts",
+    "templates": "scripts/html.ts",
+    "facts": "content/SOURCES.md",
+    "outputs": [
+      "src/generated/profile.ts",
+      "index.html",
+      "cv/index.html",
+      "projects/<slug>/index.html",
+      "public/404.html",
+      "public/sitemap.xml",
+      "public/robots.txt",
+      "public/og/*.png",
+      "public/site.webmanifest",
+      "public/.nojekyll"
+    ]
+  },
+  "externalPackages": [
+    "@axe-core/playwright",
+    "@dimforge/rapier3d",
+    "@eslint/js",
+    "@playwright/test",
+    "chrome-launcher",
+    "lighthouse",
+    "sharp",
+    "three",
+    "typescript-eslint",
+    "vite",
+    "vite-plugin-wasm",
+    "vitest",
+    "zod"
+  ],
+  "nodes": [
+    {
+      "path": "src/analytics.ts",
+      "kind": "ts",
+      "bytes": 1056,
+      "lines": 37,
+      "layer": "app",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/fast.ts",
+      "kind": "ts",
+      "bytes": 229,
+      "lines": 8,
+      "layer": "app",
+      "deps": [
+        "src/analytics.ts",
+        "src/generated/profile.ts",
+        "src/styles/base.css",
+        "src/ui/email.ts"
+      ],
+      "externals": []
+    },
+    {
+      "path": "src/lib/mlp.ts",
+      "kind": "ts",
+      "bytes": 5529,
+      "lines": 173,
+      "layer": "lib",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/lib/profiles.ts",
+      "kind": "ts",
+      "bytes": 9810,
+      "lines": 334,
+      "layer": "lib",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/main.ts",
+      "kind": "ts",
+      "bytes": 18581,
+      "lines": 532,
+      "layer": "app",
+      "deps": [
+        "src/analytics.ts",
+        "src/fast.ts",
+        "src/generated/profile.ts",
+        "src/progress.ts",
+        "src/styles/world.css",
+        "src/ui/icons.ts",
+        "src/ui/panel.ts",
+        "src/world/course.ts",
+        "src/world/index.ts"
+      ],
+      "externals": []
+    },
+    {
+      "path": "src/progress.ts",
+      "kind": "ts",
+      "bytes": 4671,
+      "lines": 170,
+      "layer": "app",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/styles/base.css",
+      "kind": "css",
+      "bytes": 22941,
+      "lines": 1210,
+      "layer": "styles"
+    },
+    {
+      "path": "src/styles/world.css",
+      "kind": "css",
+      "bytes": 30489,
+      "lines": 1492,
+      "layer": "styles"
+    },
+    {
+      "path": "src/tools/canvas.ts",
+      "kind": "ts",
+      "bytes": 4499,
+      "lines": 169,
+      "layer": "tools",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/tools/ik.ts",
+      "kind": "ts",
+      "bytes": 15381,
+      "lines": 516,
+      "layer": "tools",
+      "deps": [
+        "src/tools/canvas.ts"
+      ],
+      "externals": []
+    },
+    {
+      "path": "src/tools/nn.ts",
+      "kind": "ts",
+      "bytes": 16868,
+      "lines": 557,
+      "layer": "tools",
+      "deps": [
+        "src/lib/mlp.ts",
+        "src/tools/canvas.ts"
+      ],
+      "externals": []
+    },
+    {
+      "path": "src/tools/registry.ts",
+      "kind": "ts",
+      "bytes": 541,
+      "lines": 16,
+      "layer": "tools",
+      "deps": [
+        "src/tools/canvas.ts",
+        "src/tools/ik.ts",
+        "src/tools/nn.ts",
+        "src/tools/segmentation.ts",
+        "src/tools/trajectory.ts"
+      ],
+      "externals": []
+    },
+    {
+      "path": "src/tools/segmentation.ts",
+      "kind": "ts",
+      "bytes": 20655,
+      "lines": 653,
+      "layer": "tools",
+      "deps": [
+        "src/tools/canvas.ts"
+      ],
+      "externals": []
+    },
+    {
+      "path": "src/tools/trajectory.ts",
+      "kind": "ts",
+      "bytes": 13053,
+      "lines": 412,
+      "layer": "tools",
+      "deps": [
+        "src/lib/profiles.ts",
+        "src/tools/canvas.ts"
+      ],
+      "externals": []
+    },
+    {
+      "path": "src/ui/email.ts",
+      "kind": "ts",
+      "bytes": 601,
+      "lines": 15,
+      "layer": "ui",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/ui/focus.ts",
+      "kind": "ts",
+      "bytes": 2144,
+      "lines": 72,
+      "layer": "ui",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/ui/icons.ts",
+      "kind": "ts",
+      "bytes": 1552,
+      "lines": 23,
+      "layer": "ui",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/ui/panel.ts",
+      "kind": "ts",
+      "bytes": 23908,
+      "lines": 529,
+      "layer": "ui",
+      "deps": [
+        "scripts/content.ts",
+        "src/generated/profile.ts",
+        "src/progress.ts",
+        "src/tools/canvas.ts",
+        "src/tools/registry.ts",
+        "src/ui/email.ts",
+        "src/ui/focus.ts",
+        "src/ui/icons.ts",
+        "src/world/recovery.ts"
+      ],
+      "externals": []
+    },
+    {
+      "path": "src/world/audio.ts",
+      "kind": "ts",
+      "bytes": 10316,
+      "lines": 306,
+      "layer": "world",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/world/controls.ts",
+      "kind": "ts",
+      "bytes": 1919,
+      "lines": 69,
+      "layer": "world",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/world/course.ts",
+      "kind": "ts",
+      "bytes": 7776,
+      "lines": 248,
+      "layer": "world",
+      "deps": [
+        "src/progress.ts"
+      ],
+      "externals": [
+        "three"
+      ]
+    },
+    {
+      "path": "src/world/gears.ts",
+      "kind": "ts",
+      "bytes": 5581,
+      "lines": 196,
+      "layer": "world",
+      "deps": [
+        "src/world/terrain.ts",
+        "src/world/textures.ts"
+      ],
+      "externals": [
+        "three"
+      ]
+    },
+    {
+      "path": "src/world/index.ts",
+      "kind": "ts",
+      "bytes": 38065,
+      "lines": 1071,
+      "layer": "world",
+      "deps": [
+        "src/world/audio.ts",
+        "src/world/course.ts",
+        "src/world/gears.ts",
+        "src/world/input.ts",
+        "src/world/minimap.ts",
+        "src/world/player.ts",
+        "src/world/props.ts",
+        "src/world/quality.ts",
+        "src/world/recovery.ts",
+        "src/world/sky.ts",
+        "src/world/stations.ts",
+        "src/world/terrain.ts",
+        "src/world/textures.ts"
+      ],
+      "externals": [
+        "@dimforge/rapier3d",
+        "three"
+      ]
+    },
+    {
+      "path": "src/world/input.ts",
+      "kind": "ts",
+      "bytes": 10442,
+      "lines": 339,
+      "layer": "world",
+      "deps": [
+        "src/world/controls.ts"
+      ],
+      "externals": []
+    },
+    {
+      "path": "src/world/minimap.ts",
+      "kind": "ts",
+      "bytes": 4808,
+      "lines": 165,
+      "layer": "world",
+      "deps": [
+        "src/world/gears.ts",
+        "src/world/stations.ts",
+        "src/world/terrain.ts"
+      ],
+      "externals": []
+    },
+    {
+      "path": "src/world/player.ts",
+      "kind": "ts",
+      "bytes": 9955,
+      "lines": 268,
+      "layer": "world",
+      "deps": [
+        "src/world/textures.ts"
+      ],
+      "externals": [
+        "three"
+      ]
+    },
+    {
+      "path": "src/world/props.ts",
+      "kind": "ts",
+      "bytes": 2483,
+      "lines": 57,
+      "layer": "world",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/world/quality.ts",
+      "kind": "ts",
+      "bytes": 2132,
+      "lines": 82,
+      "layer": "world",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/world/recovery.ts",
+      "kind": "ts",
+      "bytes": 3555,
+      "lines": 113,
+      "layer": "world",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/world/sky.ts",
+      "kind": "ts",
+      "bytes": 8573,
+      "lines": 273,
+      "layer": "world",
+      "deps": [
+        "src/world/terrain.ts"
+      ],
+      "externals": [
+        "three"
+      ]
+    },
+    {
+      "path": "src/world/stations.ts",
+      "kind": "ts",
+      "bytes": 36636,
+      "lines": 1008,
+      "layer": "world",
+      "deps": [
+        "src/world/terrain.ts",
+        "src/world/textures.ts"
+      ],
+      "externals": [
+        "three"
+      ]
+    },
+    {
+      "path": "src/world/terrain.ts",
+      "kind": "ts",
+      "bytes": 3221,
+      "lines": 107,
+      "layer": "world",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "src/world/textures.ts",
+      "kind": "ts",
+      "bytes": 12062,
+      "lines": 436,
+      "layer": "world",
+      "deps": [],
+      "externals": [
+        "three"
+      ]
+    },
+    {
+      "path": "scripts/architecture.mjs",
+      "kind": "mjs",
+      "bytes": 6376,
+      "lines": 174,
+      "layer": "build-scripts",
+      "deps": [],
+      "externals": []
+    },
+    {
+      "path": "scripts/build-content.ts",
+      "kind": "ts",
+      "bytes": 6835,
+      "lines": 170,
+      "layer": "build-scripts",
+      "deps": [
+        "scripts/content.ts",
+        "scripts/html.ts"
+      ],
+      "externals": [
+        "sharp"
+      ]
+    },
+    {
+      "path": "scripts/capture.mjs",
+      "kind": "mjs",
+      "bytes": 23669,
+      "lines": 566,
+      "layer": "build-scripts",
+      "deps": [],
+      "externals": [
+        "@playwright/test",
+        "chrome-launcher",
+        "lighthouse"
+      ]
+    },
+    {
+      "path": "scripts/content.ts",
+      "kind": "ts",
+      "bytes": 6403,
+      "lines": 192,
+      "layer": "build-scripts",
+      "deps": [],
+      "externals": [
+        "zod"
+      ]
+    },
+    {
+      "path": "scripts/html.ts",
+      "kind": "ts",
+      "bytes": 36866,
+      "lines": 738,
+      "layer": "build-scripts",
+      "deps": [
+        "scripts/content.ts"
+      ],
+      "externals": []
+    },
+    {
+      "path": "scripts/lighthouse.mjs",
+      "kind": "mjs",
+      "bytes": 7506,
+      "lines": 199,
+      "layer": "build-scripts",
+      "deps": [],
+      "externals": [
+        "chrome-launcher",
+        "lighthouse"
+      ]
+    },
+    {
+      "path": "tests/e2e/smoke.spec.ts",
+      "kind": "ts",
+      "bytes": 32623,
+      "lines": 653,
+      "layer": "tests",
+      "deps": [],
+      "externals": [
+        "@axe-core/playwright",
+        "@playwright/test"
+      ]
+    },
+    {
+      "path": "tests/unit/content.test.ts",
+      "kind": "ts",
+      "bytes": 6029,
+      "lines": 136,
+      "layer": "tests",
+      "deps": [
+        "scripts/content.ts",
+        "src/generated/profile.ts"
+      ],
+      "externals": [
+        "vitest"
+      ]
+    },
+    {
+      "path": "tests/unit/controls-recovery.test.ts",
+      "kind": "ts",
+      "bytes": 8112,
+      "lines": 196,
+      "layer": "tests",
+      "deps": [
+        "src/world/controls.ts",
+        "src/world/props.ts",
+        "src/world/quality.ts",
+        "src/world/recovery.ts",
+        "src/world/terrain.ts"
+      ],
+      "externals": [
+        "vitest"
+      ]
+    },
+    {
+      "path": "tests/unit/mlp.test.ts",
+      "kind": "ts",
+      "bytes": 3425,
+      "lines": 85,
+      "layer": "tests",
+      "deps": [
+        "src/lib/mlp.ts"
+      ],
+      "externals": [
+        "vitest"
+      ]
+    },
+    {
+      "path": "tests/unit/profiles.test.ts",
+      "kind": "ts",
+      "bytes": 5726,
+      "lines": 141,
+      "layer": "tests",
+      "deps": [
+        "src/lib/profiles.ts"
+      ],
+      "externals": [
+        "vitest"
+      ]
+    },
+    {
+      "path": "tests/unit/world-layout.test.ts",
+      "kind": "ts",
+      "bytes": 3938,
+      "lines": 108,
+      "layer": "tests",
+      "deps": [
+        "src/world/terrain.ts"
+      ],
+      "externals": [
+        "vitest"
+      ]
+    },
+    {
+      "path": "content/SOURCES.md",
+      "kind": "md",
+      "bytes": 14181,
+      "lines": 173,
+      "layer": "content"
+    },
+    {
+      "path": "content/profile.json",
+      "kind": "json",
+      "bytes": 35853,
+      "lines": 565,
+      "layer": "content"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "kind": "yml",
+      "bytes": 1680,
+      "lines": 75,
+      "layer": "ci"
+    },
+    {
+      "path": ".github/workflows/deploy.yml",
+      "kind": "yml",
+      "bytes": 1317,
+      "lines": 63,
+      "layer": "ci"
+    },
+    {
+      "path": "index.html",
+      "kind": "html",
+      "bytes": 61786,
+      "lines": 615,
+      "layer": "config"
+    },
+    {
+      "path": "vite.config.ts",
+      "kind": "ts",
+      "bytes": 1080,
+      "lines": 33,
+      "layer": "config",
+      "deps": [],
+      "externals": [
+        "vite",
+        "vite-plugin-wasm"
+      ]
+    },
+    {
+      "path": "vitest.config.ts",
+      "kind": "ts",
+      "bytes": 191,
+      "lines": 10,
+      "layer": "config",
+      "deps": [],
+      "externals": [
+        "vitest"
+      ]
+    },
+    {
+      "path": "playwright.config.ts",
+      "kind": "ts",
+      "bytes": 1761,
+      "lines": 61,
+      "layer": "config",
+      "deps": [],
+      "externals": [
+        "@playwright/test"
+      ]
+    },
+    {
+      "path": "package.json",
+      "kind": "json",
+      "bytes": 1677,
+      "lines": 52,
+      "layer": "config"
+    },
+    {
+      "path": "tsconfig.json",
+      "kind": "json",
+      "bytes": 561,
+      "lines": 20,
+      "layer": "config"
+    },
+    {
+      "path": "eslint.config.js",
+      "kind": "js",
+      "bytes": 986,
+      "lines": 42,
+      "layer": "config",
+      "deps": [],
+      "externals": [
+        "@eslint/js",
+        "typescript-eslint"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "src/fast.ts",
+      "to": "src/styles/base.css"
+    },
+    {
+      "from": "src/fast.ts",
+      "to": "src/analytics.ts"
+    },
+    {
+      "from": "src/fast.ts",
+      "to": "src/generated/profile.ts"
+    },
+    {
+      "from": "src/fast.ts",
+      "to": "src/ui/email.ts"
+    },
+    {
+      "from": "src/main.ts",
+      "to": "src/fast.ts"
+    },
+    {
+      "from": "src/main.ts",
+      "to": "src/styles/world.css"
+    },
+    {
+      "from": "src/main.ts",
+      "to": "src/generated/profile.ts"
+    },
+    {
+      "from": "src/main.ts",
+      "to": "src/ui/panel.ts"
+    },
+    {
+      "from": "src/main.ts",
+      "to": "src/ui/icons.ts"
+    },
+    {
+      "from": "src/main.ts",
+      "to": "src/analytics.ts"
+    },
+    {
+      "from": "src/main.ts",
+      "to": "src/progress.ts"
+    },
+    {
+      "from": "src/main.ts",
+      "to": "src/world/index.ts"
+    },
+    {
+      "from": "src/main.ts",
+      "to": "src/world/course.ts"
+    },
+    {
+      "from": "src/main.ts",
+      "to": "src/world/index.ts"
+    },
+    {
+      "from": "src/tools/ik.ts",
+      "to": "src/tools/canvas.ts"
+    },
+    {
+      "from": "src/tools/nn.ts",
+      "to": "src/lib/mlp.ts"
+    },
+    {
+      "from": "src/tools/nn.ts",
+      "to": "src/tools/canvas.ts"
+    },
+    {
+      "from": "src/tools/registry.ts",
+      "to": "src/tools/canvas.ts"
+    },
+    {
+      "from": "src/tools/registry.ts",
+      "to": "src/tools/ik.ts"
+    },
+    {
+      "from": "src/tools/registry.ts",
+      "to": "src/tools/segmentation.ts"
+    },
+    {
+      "from": "src/tools/registry.ts",
+      "to": "src/tools/trajectory.ts"
+    },
+    {
+      "from": "src/tools/registry.ts",
+      "to": "src/tools/nn.ts"
+    },
+    {
+      "from": "src/tools/segmentation.ts",
+      "to": "src/tools/canvas.ts"
+    },
+    {
+      "from": "src/tools/trajectory.ts",
+      "to": "src/lib/profiles.ts"
+    },
+    {
+      "from": "src/tools/trajectory.ts",
+      "to": "src/tools/canvas.ts"
+    },
+    {
+      "from": "src/ui/panel.ts",
+      "to": "src/generated/profile.ts"
+    },
+    {
+      "from": "src/ui/panel.ts",
+      "to": "scripts/content.ts"
+    },
+    {
+      "from": "src/ui/panel.ts",
+      "to": "src/tools/registry.ts"
+    },
+    {
+      "from": "src/ui/panel.ts",
+      "to": "src/tools/canvas.ts"
+    },
+    {
+      "from": "src/ui/panel.ts",
+      "to": "src/ui/focus.ts"
+    },
+    {
+      "from": "src/ui/panel.ts",
+      "to": "src/ui/icons.ts"
+    },
+    {
+      "from": "src/ui/panel.ts",
+      "to": "src/ui/email.ts"
+    },
+    {
+      "from": "src/ui/panel.ts",
+      "to": "src/progress.ts"
+    },
+    {
+      "from": "src/ui/panel.ts",
+      "to": "src/world/recovery.ts"
+    },
+    {
+      "from": "src/world/course.ts",
+      "to": "src/progress.ts"
+    },
+    {
+      "from": "src/world/gears.ts",
+      "to": "src/world/terrain.ts"
+    },
+    {
+      "from": "src/world/gears.ts",
+      "to": "src/world/textures.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/terrain.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/sky.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/stations.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/textures.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/gears.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/minimap.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/audio.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/course.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/input.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/player.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/props.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/recovery.ts"
+    },
+    {
+      "from": "src/world/index.ts",
+      "to": "src/world/quality.ts"
+    },
+    {
+      "from": "src/world/input.ts",
+      "to": "src/world/controls.ts"
+    },
+    {
+      "from": "src/world/minimap.ts",
+      "to": "src/world/terrain.ts"
+    },
+    {
+      "from": "src/world/minimap.ts",
+      "to": "src/world/stations.ts"
+    },
+    {
+      "from": "src/world/minimap.ts",
+      "to": "src/world/gears.ts"
+    },
+    {
+      "from": "src/world/player.ts",
+      "to": "src/world/textures.ts"
+    },
+    {
+      "from": "src/world/sky.ts",
+      "to": "src/world/terrain.ts"
+    },
+    {
+      "from": "src/world/stations.ts",
+      "to": "src/world/terrain.ts"
+    },
+    {
+      "from": "src/world/stations.ts",
+      "to": "src/world/textures.ts"
+    },
+    {
+      "from": "scripts/build-content.ts",
+      "to": "scripts/content.ts"
+    },
+    {
+      "from": "scripts/build-content.ts",
+      "to": "scripts/content.ts"
+    },
+    {
+      "from": "scripts/build-content.ts",
+      "to": "scripts/html.ts"
+    },
+    {
+      "from": "scripts/html.ts",
+      "to": "scripts/content.ts"
+    },
+    {
+      "from": "tests/unit/content.test.ts",
+      "to": "scripts/content.ts"
+    },
+    {
+      "from": "tests/unit/content.test.ts",
+      "to": "src/generated/profile.ts"
+    },
+    {
+      "from": "tests/unit/controls-recovery.test.ts",
+      "to": "src/world/controls.ts"
+    },
+    {
+      "from": "tests/unit/controls-recovery.test.ts",
+      "to": "src/world/props.ts"
+    },
+    {
+      "from": "tests/unit/controls-recovery.test.ts",
+      "to": "src/world/recovery.ts"
+    },
+    {
+      "from": "tests/unit/controls-recovery.test.ts",
+      "to": "src/world/quality.ts"
+    },
+    {
+      "from": "tests/unit/controls-recovery.test.ts",
+      "to": "src/world/terrain.ts"
+    },
+    {
+      "from": "tests/unit/mlp.test.ts",
+      "to": "src/lib/mlp.ts"
+    },
+    {
+      "from": "tests/unit/profiles.test.ts",
+      "to": "src/lib/profiles.ts"
+    },
+    {
+      "from": "tests/unit/world-layout.test.ts",
+      "to": "src/world/terrain.ts"
+    }
+  ]
+}

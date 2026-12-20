@@ -1,6 +1,6 @@
 {
   "generator": "scripts/architecture.mjs (Cartograph-compatible structural snapshot)",
-  "generatedAt": "2026-12-19T18:31:02.116Z",
+  "generatedAt": "2026-12-20T04:19:29.492Z",
   "project": "zjoker10.github.io",
   "version": "1.0.0",
   "layers": {
@@ -18,11 +18,11 @@
     },
     "config": {
       "files": 7,
-      "bytes": 68058
+      "bytes": 68042
     },
     "content": {
       "files": 2,
-      "bytes": 50039
+      "bytes": 50034
     },
     "lib": {
       "files": 2,
@@ -34,7 +34,7 @@
     },
     "tests": {
       "files": 6,
-      "bytes": 59874
+      "bytes": 59853
     },
     "tools": {
       "files": 6,
@@ -566,7 +566,7 @@
     {
       "path": "tests/e2e/smoke.spec.ts",
       "kind": "ts",
-      "bytes": 32632,
+      "bytes": 32623,
       "lines": 653,
       "layer": "tests",
       "deps": [],
@@ -578,7 +578,7 @@
     {
       "path": "tests/unit/content.test.ts",
       "kind": "ts",
-      "bytes": 6041,
+      "bytes": 6029,
       "lines": 136,
       "layer": "tests",
       "deps": [
@@ -655,7 +655,7 @@
     {
       "path": "content/profile.json",
       "kind": "json",
-      "bytes": 35858,
+      "bytes": 35853,
       "lines": 565,
       "layer": "content"
     },
@@ -676,7 +676,7 @@
     {
       "path": "index.html",
       "kind": "html",
-      "bytes": 61802,
+      "bytes": 61786,
       "lines": 615,
       "layer": "config"
     },

@@ -90,7 +90,7 @@ function ogSvg(o: { eyebrow: string; title: string; lines: string[]; chips: stri
   <rect x="56" y="56" width="108" height="108" rx="18" fill="#00E5FF"/>
   <text x="110" y="131" text-anchor="middle" font-family="DejaVu Sans, Liberation Sans, sans-serif" font-weight="bold" font-size="50" fill="#0B1020">ZK</text>
   <text x="190" y="96" font-family="DejaVu Sans Mono, monospace" font-size="20" fill="#00E5FF" letter-spacing="3">${escXml(o.eyebrow.toUpperCase())}</text>
-  <text x="190" y="130" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#9FB3D9">Zeyad Kandil · zeyadkandil.github.io</text>
+  <text x="190" y="130" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#9FB3D9">Zeyad Kandil · zjoker10.github.io</text>
   ${titleLines
     .map(
       (l, i) =>

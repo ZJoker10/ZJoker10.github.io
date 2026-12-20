@@ -242,6 +242,8 @@ test.describe('3D world & stations', () => {
   });
 
   test('arrow keys move the rover exactly like WASD and Space jumps', async ({ page }) => {
+    // Software-rendered CI frames can take ~1s each; the physics poll budgets below need the headroom.
+    test.setTimeout(150_000);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await waitForWorld(page);
     const pos = () => page.evaluate(() => window.__zk!.player()!);
@@ -283,8 +285,10 @@ test.describe('3D world & stations', () => {
     // Jump leaves the ground and lands back on it.
     await page.evaluate(() => window.__zk!.world()!.teleport(0, 10.4, true));
     await page.keyboard.press('Space');
-    await expect.poll(() => page.evaluate(() => window.__zk!.world()!.playerState().y), { timeout: 3000 }).toBeGreaterThan(0.1);
-    await expect.poll(() => page.evaluate(() => window.__zk!.world()!.playerState().grounded), { timeout: 5000 }).toBe(true);
+    // Airtime is ~0.7s of simulated time and dt is clamped at 50ms per frame,
+    // so slow software-rendered CI frames (~1s each) need up to ~15s of wall clock.
+    await expect.poll(() => page.evaluate(() => window.__zk!.world()!.playerState().y), { timeout: 15_000 }).toBeGreaterThan(0.1);
+    await expect.poll(() => page.evaluate(() => window.__zk!.world()!.playerState().grounded), { timeout: 45_000 }).toBe(true);
 
     // R respawns at the nearest safe spawn.
     await page.evaluate(() => window.__zk!.world()!.teleport(-21, 7.5, true));
@@ -339,15 +343,22 @@ test.describe('3D world & stations', () => {
   });
 
   test('quality toggle switches presets, persists, and Reset objects restores props', async ({ page }) => {
+    // Pin the starting preset: on a 4-core CI runner auto-detect picks 'low',
+    // which flips the expected toggle direction. Seeding storage makes it deterministic.
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem('zk-quality-v1', 'high');
+      } catch {
+        /* ignore */
+      }
+    });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await waitForWorld(page);
     const btn = page.locator('#btn-quality');
-    // Read the initial quality level; auto-detect may set 'low' on weak devices.
-    const initialQuality = await btn.getAttribute('data-quality');
+    await expect(btn).toHaveAttribute('data-quality', 'high');
     const allProps = await page.evaluate(() => window.__zk!.world()!.propStates().length);
     const toggledProps = await page.evaluate(() => window.__zk!.world()!.propStates().filter((p) => p.enabled).length);
-    const expectedMax = initialQuality === 'high' ? allProps : 7;
-    expect(toggledProps).toBe(expectedMax);
+    expect(toggledProps).toBe(allProps);
 
     await btn.click();
     await expect(btn).toHaveAttribute('data-quality', 'low');

@@ -516,7 +516,6 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
   let promptSlug: string | null = null;
   let lastZone = '';
   let minimapFrame = 0;
-  let frameCount = 0;
   let lastImpactAt = -10;
   let shakeT = 0;
   let skidTimer = 0;
@@ -748,10 +747,36 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
   await report(92, 'Opening the workshop gates…');
 
   /* ------------------------- camera occlusion -------------------------- */
+  // Trees and rocks that block the camera-to-rover line fade out instead of
+  // hard-toggling: the old 5-frame throttle plus `visible = false` read as
+  // laggy trees popping in and out of existence.
   const raycaster = new THREE.Raycaster();
   const rayDir = new THREE.Vector3();
-  let hiddenOccluders = new Set<THREE.Object3D>();
   const occluderSet = new Set(scenery.occluders);
+
+  interface OccluderFade {
+    group: THREE.Object3D;
+    materials: THREE.Material[];
+    alpha: number;
+    target: number;
+  }
+
+  const occluderFades: OccluderFade[] = scenery.occluders.map((group) => {
+    const materials: THREE.Material[] = [];
+    group.traverse((child) => {
+      const m = child as THREE.Mesh;
+      if (!m.isMesh) return;
+      // Own material per occluder: trees share a palette, so mutating the
+      // shared material would fade every tree of that colour at once.
+      const source = m.material as THREE.Material | THREE.Material[];
+      const own = Array.isArray(source) ? source.map((mat) => mat.clone()) : source.clone();
+      m.material = own;
+      if (Array.isArray(own)) materials.push(...own);
+      else materials.push(own);
+    });
+    return { group, materials, alpha: 1, target: 1 };
+  });
+
   const updateOcclusion = () => {
     rayDir.set(rig.target.x - camera.position.x, rig.target.y + 1.0 - camera.position.y, rig.target.z - camera.position.z);
     const dist = rayDir.length();
@@ -760,17 +785,28 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
     raycaster.set(camera.position, rayDir);
     raycaster.far = Math.max(0.1, dist - 1.6);
     const hits = raycaster.intersectObjects(scenery.occluders, true);
-    const next = new Set<THREE.Object3D>();
+    const blocked = new Set<THREE.Object3D>();
     for (const h of hits) {
       let o: THREE.Object3D | null = h.object;
       while (o && !occluderSet.has(o)) o = o.parent;
-      if (o) next.add(o);
+      if (o) blocked.add(o);
     }
-    for (const o of hiddenOccluders) {
-      if (!next.has(o)) o.visible = true;
+    for (const f of occluderFades) f.target = blocked.has(f.group) ? 0 : 1;
+  };
+
+  const fadeOccluders = (dt: number) => {
+    for (const f of occluderFades) {
+      if (f.alpha === f.target) continue;
+      f.alpha = damp(f.alpha, f.target, 18, dt);
+      if (Math.abs(f.alpha - f.target) < 0.01) f.alpha = f.target;
+      const alpha = f.alpha;
+      f.group.visible = alpha > 0.01;
+      const transparent = alpha < 0.999;
+      for (const material of f.materials) {
+        material.opacity = alpha;
+        material.transparent = transparent;
+      }
     }
-    for (const o of next) o.visible = false;
-    hiddenOccluders = next;
   };
 
   /* ------------------------------ game loop ---------------------------- */
@@ -785,7 +821,6 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
     const dt = Math.min(0.05, Math.max(0.0005, (now - lastTime) / 1000));
     lastTime = now;
     const time = (now - startTime) / 1000;
-    frameCount++;
 
     /* input + movement */
     const blocked = opts.isBlocked();
@@ -1029,7 +1064,8 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
       camera.updateProjectionMatrix();
       lastFov = camera.fov;
     }
-    if (frameCount % 5 === 0) updateOcclusion();
+    updateOcclusion();
+    fadeOccluders(dt);
 
     /* minimap (throttle to ~20 Hz) */
     minimapFrame++;

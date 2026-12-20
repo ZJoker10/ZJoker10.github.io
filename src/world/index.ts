@@ -791,7 +791,13 @@ export async function initWorld(opts: WorldOptions): Promise<WorldHandle> {
       while (o && !occluderSet.has(o)) o = o.parent;
       if (o) blocked.add(o);
     }
-    for (const f of occluderFades) f.target = blocked.has(f.group) ? 0 : 1;
+    for (const f of occluderFades) {
+      // A tree touching the rover must stay visible: fading it out made the
+      // rover stop at what looked like an invisible wall.
+      const nearRover =
+        Math.hypot(f.group.position.x - player.x, f.group.position.z - player.z) < 3.5;
+      f.target = blocked.has(f.group) && !nearRover ? 0 : 1;
+    }
   };
 
   const fadeOccluders = (dt: number) => {

@@ -20,6 +20,12 @@
   touch-action: auto;
 }
 
+/* Dark world surfaces (dialogs, drawer, HUD) need the bright cyan eyebrow
+   for WCAG AA contrast; the light Fast view keeps --cyan-ink. */
+.world-page:not(.fast-mode) .eyebrow {
+  color: var(--cyan);
+}
+
 .world-page.fast-mode #world-root,
 .world-page.fast-mode .hud,
 .world-page.fast-mode .loading,

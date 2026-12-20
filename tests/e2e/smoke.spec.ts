@@ -8,6 +8,16 @@ async function waitForWorld(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__zk?.ready?.() === true, undefined, { timeout: 75_000 });
 }
 
+/** Serious/critical axe violations for the whole page or a scoped region. */
+async function seriousAxeViolations(page: Page, include?: string): Promise<string[]> {
+  let builder = new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+  if (include) builder = builder.include(include);
+  const results = await builder.analyze();
+  return results.violations
+    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+    .map((v) => `${v.id}: ${v.nodes.length} node(s) — ${v.nodes[0]?.target.join(' ')}`);
+}
+
 function collectErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
@@ -239,6 +249,33 @@ test.describe('3D world & stations', () => {
     await expect(help).toContainText('Arrow keys');
     await page.keyboard.press('Escape');
     await expect(page.locator('#modal-root .modal-card')).toHaveCount(0);
+  });
+
+  test('stations menu, help, achievements and behind-the-scenes dialogs pass axe checks', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await waitForWorld(page);
+
+    await page.keyboard.press('KeyQ');
+    await expect(page.locator('#stations-menu')).toBeVisible();
+    expect(await seriousAxeViolations(page, '#stations-menu')).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#stations-menu')).toBeHidden();
+
+    await page.keyboard.press('Shift+Slash');
+    await expect(page.locator('#modal-root .modal-card')).toBeVisible();
+    expect(await seriousAxeViolations(page, '#modal-root')).toEqual([]);
+    await page.keyboard.press('Escape');
+
+    await page.locator('#btn-achievements').click();
+    await expect(page.locator('#modal-root .achievements-card')).toBeVisible();
+    expect(await seriousAxeViolations(page, '#modal-root')).toEqual([]);
+    await page.keyboard.press('Escape');
+
+    await page.locator('#btn-stations').click();
+    await page.locator('#stations-menu [data-ui-action="behind-scenes"]').click();
+    await expect(page.locator('#modal-root .bts-modal')).toBeVisible();
+    expect(await seriousAxeViolations(page, '#modal-root')).toEqual([]);
   });
 
   test('arrow keys move the rover exactly like WASD and Space jumps', async ({ page }) => {

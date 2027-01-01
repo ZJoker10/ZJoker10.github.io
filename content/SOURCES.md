@@ -111,7 +111,7 @@ Zeyad supplies the actual licence — their `content/profile.json` values are bl
 | `learned-tracking` | `learned-tracking` | ~7× (6e-4 vs 4.4e-3 rad), 55× with 2 kg payload, ~19× under 10 ms latency, 25× friction |
 | `rehab-exoskeleton` | `rehab-exoskeleton` | 1 kHz loop, E-stop, watchdog, impedance/admittance, 1–2 DOF |
 | `remote-sensing-segmentation` | `remote-sensing-segmentation` | 0.8841 test IoU (0.9385 F1) WHU; 0.7064 water IoU LoveDA; 512 px tiles |
-| `satellite-building-segmentation` | `satellite-building-segmentation` | SatMAE++ ViT-L + SwinUNet, 0.8083 test IoU WHU, SAM pseudo-labels, GNN refinement, 16×16→256×256 |
+| `satellite-building-segmentation` | `satellite-building-segmentation` | SatMAE++ ViT-L + SwinUNet, SAM pseudo-labels, GNN refinement, 16×16→256×256; committed quick-run outputs only: Val IoU 0.5628, Test IoU 0.5603 ± 0.2900, F1 0.4818 ± 0.3388 on 16 test images (3 epochs, 5% data); earlier full-run score withdrawn — no committed artifact |
 | `fleetops-backend` | `fleetops-backend` | Java 21, Spring Boot 3.5, REST/MQTT, SSE, JWT RBAC, PostgreSQL, Prometheus |
 | `fleetops-infra` | `fleetops-infra` | Docker Compose + Ansible, Caddy TLS, Prometheus/Grafana/Loki/Alloy, restic backups + restore drills |
 | `fleetops-inference` | `fleetops-inference` | FastAPI + ONNX Runtime, anomaly detection + RUL, quantisation benchmarks |
@@ -167,8 +167,8 @@ projects. The profile README lists a few of these; they can be added later if ma
 - **Resolved (2026-12-19, `USER`)** — audio stays fully procedural (no recorded track).
 - **Resolved (2026-12-19, `USER`)** — `/` and `/cv/` remain self-canonical.
 - **TODO(confirm)** — easter-egg copy must be written in Zeyad's own voice before any personalised egg is added; only the benign three-honk response is active.
-- **Resolved (2026-12-20, `USER`)** — hero paragraph replaced with Zeyad's exact text (`profile.summary`): "I build robotics and AI systems and measure them: ROS 2 trajectory control with 143 tests, a 1 kHz control loop for a rehabilitation exoskeleton, building segmentation at 0.8841 test IoU, and explainable mixture-of-experts inverse kinematics that matches its MLP baseline. I also built FleetOps, a robot-fleet stack for telemetry, inference and observability." Every figure is single-sourced from the projects below.
-- **Superseded (2027-01-01)** — the `ik_moe` "matches its MLP baseline (1.39 rad)" claim was withdrawn after a held-out end-effector evaluation (`ik_moe/results/ee_eval.json`): MoE and MLP both reach 0% of targets within 10 mm / 10°, DLS reaches 94.75%. `profile.summary`, the `ik-moe` project entry and highlights now cite the honest result.
+- **Superseded (2027-01-01)** — the earlier hero text said the MoE IK "matches its MLP baseline" (1.39 rad); this was withdrawn after a held-out end-effector evaluation (`ik_moe/results/ee_eval.json`): MoE and MLP both reach 0% of targets within 10 mm / 10°, DLS reaches 94.75%. `profile.summary`, the `ik-moe` project entry and highlights now cite the honest result.
+- **Superseded (2027-01-01)** — the `satellite-building-segmentation` card no longer quotes the earlier full-run WHU score (no committed artifact reproduces it); it now cites the committed 3-epoch quick-run outputs (0.5603 IoU on 16 test images).
 - `personal.availability` is presentation phrasing derived from context — adjust the wording if desired.
 - **Resolved (2026-12-20)** — canonical/site URLs stay on `zjoker10.github.io`: GitHub Pages user-site URLs follow the account name, so `zeyadkandil.github.io` returns 404 until the account is renamed or a custom domain is configured. Metadata, sitemap, robots and tests were reverted to match.
 - **Resolved (2026-12-20)** — the "Read the source on GitHub" links pointed at `github.com/ZJoker10/zeyadkandil.io`, a repository that does not exist; they now point at `github.com/ZJoker10/ZJoker10.github.io`. `npm run check:links` guards this class of bug in CI.

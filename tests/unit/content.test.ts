@@ -55,7 +55,7 @@ describe('content/profile.json (single source of truth)', () => {
       expect(sources, `missing source row for ${project.slug}`).toContain('`' + project.slug + '`');
     }
     // Headline numbers shown in the hero metrics and Fast view cards must be traceable.
-    for (const token of ['0.8841', '0.7064', '1.39', '1.40', '143', '1 kHz', '47 unit tests']) {
+    for (const token of ['0.8841', '0.7064', '0.5603', '1.39', '143', '1 kHz', '47 unit tests']) {
       expect(sources, `missing source token ${token}`).toContain(token);
     }
   });

@@ -129,7 +129,7 @@ async function generateOg(p: Profile) {
       eyebrow: `${per.headline} · ${per.location}`,
       title: per.name,
       lines: ['Inverse kinematics · motion control · computer vision', 'Robot fleet infrastructure — measurable, tested, open.'],
-      chips: ['0.8841 IoU · WHU buildings', '0% vs 94.75% · IK eval', '143 tests · ROS 2 control'],
+      chips: ['0.8841 IoU · WHU buildings', '0.7064 IoU · LoveDA water', '143 tests · ROS 2 control'],
       tag: 'interactive 3D portfolio',
     }),
   );

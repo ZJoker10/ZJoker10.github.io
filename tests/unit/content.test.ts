@@ -55,9 +55,14 @@ describe('content/profile.json (single source of truth)', () => {
       expect(sources, `missing source row for ${project.slug}`).toContain('`' + project.slug + '`');
     }
     // Headline numbers shown in the hero metrics and Fast view cards must be traceable.
-    for (const token of ['0.8841', '0.7064', '0.5603', '1.39', '143', '1 kHz', '47 unit tests']) {
+    for (const token of ['0.8841', '0.7064', '0.5603', '143', '1 kHz', '47 unit tests']) {
       expect(sources, `missing source token ${token}`).toContain(token);
     }
+    // The withdrawn full-run score and the old IK RMSE headline must not return.
+    const profileText = JSON.stringify(profile);
+    expect(profileText).not.toContain('1.39');
+    expect(profileText).not.toContain('0.8083');
+    expect(profile.about.highlights.map((h) => h.value + ' ' + h.label).join(' ')).not.toMatch(/MoE|mixture-of-experts/i);
   });
 
   it('generated TypeScript profile mirrors the JSON content', async () => {

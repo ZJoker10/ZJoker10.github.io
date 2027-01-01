@@ -5,7 +5,7 @@
     "title": "Zeyad Kandil — AI & Robotics Engineer",
     "description": "Portfolio of Zeyad Kandil, an AI & Robotics engineer in Rome working on inverse kinematics, motion control, computer vision and robot infrastructure. Explore the 3D workshop or switch to Fast view.",
     "ogImage": "/og/og.png",
-    "updated": "2027-01-01"
+    "updated": "2027-01-02"
   },
   "cv": {
     "file": "/cv/Zeyad_Kandil_CV_v4.pdf",
@@ -28,7 +28,7 @@
       { "name": "English", "level": "C1 — Professional" },
       { "name": "Italian", "level": "A2 — Elementary" }
     ],
-    "summary": "I build robotics and AI systems and measure them: ROS 2 trajectory control with 143 tests, a 1 kHz control loop for a rehabilitation exoskeleton, building segmentation at 0.8841 test IoU, and an explainable mixture-of-experts inverse kinematics study that reports its honest held-out failure (0% of targets reached within 10 mm and 10°, versus 94.75% for damped least squares). I also built FleetOps, a robot-fleet stack for telemetry, inference and observability.",
+    "summary": "I build robotics and AI systems and measure them: ROS 2 trajectory control with 143 tests, a 1 kHz control loop for a rehabilitation exoskeleton, building segmentation at 0.8841 test IoU, and a robot-fleet stack for telemetry, inference and observability. My public work includes held-out evaluations and negative results alongside tested, runnable tools.",
     "focus": [
       "Machine learning for perception",
       "Inverse kinematics",
@@ -45,7 +45,7 @@
     ],
     "highlights": [
       { "value": "0.8841", "label": "Test IoU — WHU building segmentation" },
-      { "value": "0% vs 94.75%", "label": "Held-out IK success — MoE vs DLS (10 mm, 10°)" },
+      { "value": "0.7064", "label": "Water IoU — LoveDA two-head segmentation" },
       { "value": "143", "label": "Tests across 6 suites — ROS 2 trajectory control" },
       { "value": "1 kHz", "label": "Real-time control loop — rehabilitation exoskeleton" }
     ]
@@ -196,13 +196,13 @@
       "slug": "ik-moe",
       "title": "Explainable MoE Inverse Kinematics",
       "station": "robot-arm",
-      "featured": true,
+      "featured": false,
       "short": "Mixture-of-experts inverse kinematics for the PUMA 560 — an explainability demo that honestly reports 0% held-out reach success versus 94.75% for damped least squares.",
-      "summary": "A Mixture-of-Experts neural network for inverse kinematics on the PUMA 560 arm, kept public as a negative result and metric-design lesson. Four expert MLPs (3→256→256→6 in the saved checkpoint) use hard top-1 routing trained through a straight-through estimator, k-means geometric initialisation and an oracle auxiliary loss; the gating heatmaps remain a working explainability demo. On 2000 fresh held-out targets evaluated with MuJoCo forward kinematics, the MoE and a single-MLP baseline both reach 0% of targets within 10 mm and 10° (median error ≈250 mm), while multi-start damped least squares reaches 94.75% — despite a worse joint-angle RMSE (1.74 rad vs 1.39 rad), showing why joint RMSE is the wrong IK metric.",
+      "summary": "A Mixture-of-Experts neural network for inverse kinematics on the PUMA 560 arm, kept public as a negative result and metric-design lesson. Four expert MLPs (3→256→256→6 in the saved checkpoint) use hard top-1 routing trained through a straight-through estimator, k-means geometric initialisation and an oracle auxiliary loss; the gating heatmaps remain a working explainability demo. On 2000 fresh held-out targets evaluated with MuJoCo forward kinematics, the MoE and a single-MLP baseline both reach 0% of targets within 10 mm and 10° (median error ≈250 mm), while multi-start damped least squares reaches 94.75% — the joint-angle RMSE ranks the MoE ahead of DLS, showing why joint RMSE is the wrong IK metric.",
       "results": [
         { "value": "0%", "label": "MoE held-out success (≤10 mm & ≤10°) on 2000 fresh targets; single MLP also 0%" },
         { "value": "94.75%", "label": "DLS held-out success on the same targets (median position error 0.006 mm)" },
-        { "value": "1.39 vs 1.74 rad", "label": "Joint RMSE: MoE vs DLS — the proxy metric ranks them backwards" }
+        { "value": "Joint RMSE misleads", "label": "It ranks MoE ahead of DLS even though DLS reaches 94.75% of targets" }
       ],
       "stack": ["Python", "PyTorch", "PUMA 560", "MuJoCo", "Three.js"],
       "links": { "repo": "https://github.com/ZJoker10/ik_moe" },
@@ -504,7 +504,7 @@
     }
   ],
   "featuredLayout": {
-    "order": ["ik-moe", "trajectory-control-ros2", "learned-tracking", "remote-sensing-segmentation", "rehab-exoskeleton", "fleetops"],
+    "order": ["ros2-demo-doctor", "trajectory-control-ros2", "learned-tracking", "remote-sensing-segmentation", "rehab-exoskeleton", "fleetops"],
     "groups": [
       {
         "id": "fleetops",

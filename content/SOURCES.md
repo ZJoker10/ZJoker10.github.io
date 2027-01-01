@@ -34,7 +34,7 @@ Older tailored CVs in `~/CVs_Tailored/` and `Z:\Cv & Linkedin\` disagree with `C
 | Citizenships | Italy, Egypt | `USER` (2026-12-19). Older ESA-tailored CV also said "Italian citizen". |
 | EU work eligibility | “Authorised to work in the EU, no visa sponsorship required” (citizenship appears separately in the subtle line) | `USER` (2026-12-19) |
 | Languages | Arabic native · English C1 · Italian A2 | `CV4` (v4 says A2; older CVs said B2 — superseded) |
-| Summary | Leads with ROS 2 trajectory control (143 tests / 6 suites), 1 kHz rehab exoskeleton control, 0.8841 test IoU WHU, the explainable MoE IK negative result (0% held-out success within 10 mm / 10° vs 94.75% for DLS), and the FleetOps Java/FastAPI/Docker+Ansible stack; education and languages follow | `CV4`, `GHREADME` (`trajectory-control-ros2`, `rehab-exoskeleton`, `remote-sensing-segmentation`, `fleetops-*`), local `ik_moe` README + `results/ee_eval.json` (2027-01-01, branch `eval/honest-end-effector`) |
+| Summary | Leads with ROS 2 trajectory control (143 tests / 6 suites), 1 kHz rehab exoskeleton control, 0.8841 test IoU WHU, and the FleetOps Java/FastAPI/Docker+Ansible stack; education and languages follow. Mentions held-out evaluations and negative results without making MoE a headline | `CV4`, `GHREADME` (`trajectory-control-ros2`, `rehab-exoskeleton`, `remote-sensing-segmentation`, `fleetops-*`) |
 | Focus areas | ML for perception, inverse kinematics, motion control, remote sensing | `PROFILE` (`self.focus`) |
 | Availability | "Open to internships and graduate roles…" | `USER` picked email-only contact and portfolio purpose; phrasing is a presentation of `CV4`'s job-seeking context — **edit if inaccurate** |
 | Driving licence (B) | present in `CV4`; intentionally not displayed on the site | `CV4` |
@@ -104,7 +104,7 @@ Zeyad supplies the actual licence — their `content/profile.json` values are bl
 
 | Slug | Repo | Key numbers (verbatim from README) |
 |---|---|---|
-| `ik-moe` | `ik_moe` | Honest held-out EE eval on 2000 samples (seed 12345): MoE 0% success ≤10 mm & ≤10° (median 249.6 mm, p95 559.5 mm; orientation median 120.9°, p95 174.9°); MLP 0%; DLS 94.75% (median 0.006 mm; ori p95 4.87°); joint RMSE MoE 1.39 vs DLS 1.74 rad; 4 experts; checkpoint hidden_dim 256 (3→256→256→6); ST estimator; k-means init; oracle loss; `results/ee_eval.json` |
+| `ik-moe` | `ik_moe` | Honest held-out EE eval on 2000 samples (seed 12345): MoE 0% success ≤10 mm & ≤10° (median 249.6 mm, p95 559.5 mm; orientation median 120.9°, p95 174.9°); MLP 0%; DLS 94.75% (median 0.006 mm; ori p95 4.87°); joint RMSE ranks MoE ahead of DLS; 4 experts; checkpoint hidden_dim 256 (3→256→256→6); ST estimator; k-means init; oracle loss; `results/ee_eval.json` |
 | `ik-arm-ros2` | `ik-arm-inverse-kinematics-ros2-node` | 6-DOF, SVD damped pseudo-inverse (Levenberg–Marquardt), `/compute_ik` action, `/joint_states`, `/ee_pose` |
 | `ik-sim` | `ik_sim` | MuJoCo backend, visualize + physics modes |
 | `trajectory-control-ros2` | `trajectory-control-ros2` | 5 planners, 100 Hz, 143 tests / 6 suites, Google Benchmark, CI |
@@ -147,7 +147,7 @@ projects. The profile README lists a few of these; they can be added later if ma
 
 ## Site metadata (`featuredLayout`, `behindTheScenes`)
 
-- `featuredLayout` is a presentation decision, not a factual claim: six pinned cards (`ik-moe`, `trajectory-control-ros2`, `learned-tracking`, `remote-sensing-segmentation`, `rehab-exoskeleton`, FleetOps group) and nine projects under “More projects”. Grouping FleetOps follows its three public repositories (`GHREADME`).
+- `featuredLayout` is a presentation decision, not a factual claim: six pinned cards (`ros2-demo-doctor`, `trajectory-control-ros2`, `learned-tracking`, `remote-sensing-segmentation`, `rehab-exoskeleton`, FleetOps group) and nine projects under “More projects”, including `ik-moe`. Grouping FleetOps follows its three public repositories (`GHREADME`).
 - `behindTheScenes` describes the implementation in this repository: Vite/TypeScript/Three.js/Rapier, runtime-generated geometry/audio, self-hosted fonts, quality presets and accessibility fallbacks. It is sourced from `src/`, `package.json` and `ASSETS.md`, not from an external claim.
 
 ## Analytics (`analytics`)
@@ -167,7 +167,7 @@ projects. The profile README lists a few of these; they can be added later if ma
 - **Resolved (2026-12-19, `USER`)** — audio stays fully procedural (no recorded track).
 - **Resolved (2026-12-19, `USER`)** — `/` and `/cv/` remain self-canonical.
 - **TODO(confirm)** — easter-egg copy must be written in Zeyad's own voice before any personalised egg is added; only the benign three-honk response is active.
-- **Superseded (2027-01-01)** — the earlier hero text said the MoE IK "matches its MLP baseline" (1.39 rad); this was withdrawn after a held-out end-effector evaluation (`ik_moe/results/ee_eval.json`): MoE and MLP both reach 0% of targets within 10 mm / 10°, DLS reaches 94.75%. `profile.summary`, the `ik-moe` project entry and highlights now cite the honest result.
+- **Superseded (2027-01-01)** — the earlier hero text said the MoE IK "matches its MLP baseline"; this was withdrawn after a held-out end-effector evaluation (`ik_moe/results/ee_eval.json`): MoE and MLP both reach 0% of targets within 10 mm / 10°, DLS reaches 94.75%. The `ik-moe` project entry now cites the honest negative result; it is no longer a hero highlight or pinned featured card.
 - **Superseded (2027-01-01)** — the `satellite-building-segmentation` card no longer quotes the earlier full-run WHU score (no committed artifact reproduces it); it now cites the committed 3-epoch quick-run outputs (0.5603 IoU on 16 test images).
 - `personal.availability` is presentation phrasing derived from context — adjust the wording if desired.
 - **Resolved (2026-12-20)** — canonical/site URLs stay on `zjoker10.github.io`: GitHub Pages user-site URLs follow the account name, so `zeyadkandil.github.io` returns 404 until the account is renamed or a custom domain is configured. Metadata, sitemap, robots and tests were reverted to match.

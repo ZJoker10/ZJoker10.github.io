@@ -93,7 +93,7 @@ test.describe('Fast view & first paint', () => {
 
     // Six pinned featured cards, FleetOps grouped, the rest behind a disclosure.
     await expect(page.locator('#projects > .fv-wrap > .pcards > .pcard')).toHaveCount(6);
-    await expect(page.locator('#project-ik-moe')).toBeVisible();
+    await expect(page.locator('#project-ros2-demo-doctor')).toBeVisible();
     await expect(page.locator('#project-fleetops')).toContainText('3 repositories');
     await expect(page.locator('details.more-projects summary')).toContainText('More projects (9)');
     await expect(page.locator('#projects')).not.toContainText('No licence file');

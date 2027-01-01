@@ -5,7 +5,7 @@
     "title": "Zeyad Kandil — AI & Robotics Engineer",
     "description": "Portfolio of Zeyad Kandil, an AI & Robotics engineer in Rome working on inverse kinematics, motion control, computer vision and robot infrastructure. Explore the 3D workshop or switch to Fast view.",
     "ogImage": "/og/og.png",
-    "updated": "2026-12-19"
+    "updated": "2027-01-02"
   },
   "cv": {
     "file": "/cv/Zeyad_Kandil_CV_v4.pdf",
@@ -28,7 +28,7 @@
       { "name": "English", "level": "C1 — Professional" },
       { "name": "Italian", "level": "A2 — Elementary" }
     ],
-    "summary": "I build robotics and AI systems and measure them: ROS 2 trajectory control with 143 tests, a 1 kHz control loop for a rehabilitation exoskeleton, building segmentation at 0.8841 test IoU, and explainable mixture-of-experts inverse kinematics that matches its MLP baseline. I also built FleetOps, a robot-fleet stack for telemetry, inference and observability.",
+    "summary": "I build robotics and AI systems and measure them: ROS 2 trajectory control with 143 tests, a 1 kHz control loop for a rehabilitation exoskeleton, building segmentation at 0.8841 test IoU, and a robot-fleet stack for telemetry, inference and observability. My public work includes held-out evaluations and negative results alongside tested, runnable tools.",
     "focus": [
       "Machine learning for perception",
       "Inverse kinematics",
@@ -45,7 +45,7 @@
     ],
     "highlights": [
       { "value": "0.8841", "label": "Test IoU — WHU building segmentation" },
-      { "value": "1.39 rad", "label": "RMSE — explainable MoE inverse kinematics" },
+      { "value": "0.7064", "label": "Water IoU — LoveDA two-head segmentation" },
       { "value": "143", "label": "Tests across 6 suites — ROS 2 trajectory control" },
       { "value": "1 kHz", "label": "Real-time control loop — rehabilitation exoskeleton" }
     ]
@@ -196,13 +196,13 @@
       "slug": "ik-moe",
       "title": "Explainable MoE Inverse Kinematics",
       "station": "robot-arm",
-      "featured": true,
-      "short": "Mixture-of-experts inverse kinematics for the PUMA 560 that matches an MLP baseline while exposing how every joint angle is chosen.",
-      "summary": "A Mixture-of-Experts neural network for inverse kinematics on the PUMA 560 arm. Four MLP experts (3→128→128→6) learn local IK solution branches, with hard top-1 routing trained through a straight-through estimator, k-means geometric initialisation of the gating weights and an oracle auxiliary loss. It matches the single-MLP baseline while offering fully interpretable gating heatmaps.",
+      "featured": false,
+      "short": "Mixture-of-experts inverse kinematics for the PUMA 560 — an explainability demo that honestly reports 0% held-out reach success versus 94.75% for damped least squares.",
+      "summary": "A Mixture-of-Experts neural network for inverse kinematics on the PUMA 560 arm, kept public as a negative result and metric-design lesson. Four expert MLPs (3→256→256→6 in the saved checkpoint) use hard top-1 routing trained through a straight-through estimator, k-means geometric initialisation and an oracle auxiliary loss; the gating heatmaps remain a working explainability demo. On 2000 fresh held-out targets evaluated with MuJoCo forward kinematics, the MoE and a single-MLP baseline both reach 0% of targets within 10 mm and 10° (median error ≈250 mm), while multi-start damped least squares reaches 94.75% — the joint-angle RMSE ranks the MoE ahead of DLS, showing why joint RMSE is the wrong IK metric.",
       "results": [
-        { "value": "1.39 rad", "label": "RMSE — matches the single-MLP baseline (1.40 rad) while adding interpretable gating" },
-        { "value": "4 experts", "label": "Utilisation 23 / 37 / 23 / 17% — no dead experts" },
-        { "value": "100%", "label": "Interpretable gating heatmaps" }
+        { "value": "0%", "label": "MoE held-out success (≤10 mm & ≤10°) on 2000 fresh targets; single MLP also 0%" },
+        { "value": "94.75%", "label": "DLS held-out success on the same targets (median position error 0.006 mm)" },
+        { "value": "Joint RMSE misleads", "label": "It ranks MoE ahead of DLS even though DLS reaches 94.75% of targets" }
       ],
       "stack": ["Python", "PyTorch", "PUMA 560", "MuJoCo", "Three.js"],
       "links": { "repo": "https://github.com/ZJoker10/ik_moe" },
@@ -307,12 +307,12 @@
       "title": "Satellite Building Segmentation",
       "station": "satellite-dish",
       "featured": true,
-      "short": "SatMAE++ ViT-Large encoder with a SwinUNet decoder, SAM pseudo-labels and optional GNN refinement — 0.8083 test IoU on WHU.",
-      "summary": "Building footprint extraction with a SatMAE++ ViT-Large encoder and a SwinUNet decoder, trained with SAM pseudo-labels and optional GNN topology refinement. A multi-scale decoder upsamples from 16×16 back to 256×256 with encoder skip connections.",
+      "short": "Preserved SatMAE++ ViT-Large + SwinUNet notebook experiment; committed outputs are a 3-epoch quick run (0.5603 IoU on 16 test images), not a verified full-run score.",
+      "summary": "Building footprint extraction with a SatMAE++ ViT-Large encoder and a SwinUNet decoder, trained with SAM pseudo-labels and optional GNN topology refinement. A multi-scale decoder upsamples from 16×16 back to 256×256 with encoder skip connections. Only a small committed quick run has saved outputs: 3 epochs, 5% of train/val, Best Val IoU 0.5628, and Test IoU 0.5603 ± 0.2900 / Test F1 0.4818 ± 0.3388 on a 16-image test subset. No committed artifact reproduces an earlier full-train score, so it is not quoted.",
       "results": [
-        { "value": "0.8083", "label": "Test IoU — WHU" },
-        { "value": "ViT-L + SwinUNet", "label": "SatMAE++ encoder · SwinUNet decoder" },
-        { "value": "SAM", "label": "Pseudo-labels + optional GNN refinement" }
+        { "value": "0.5603", "label": "Quick-run Test IoU ± 0.2900 — 16-image subset, 3 epochs" },
+        { "value": "0.5628", "label": "Quick-run Best Val IoU — 5% of train/val" },
+        { "value": "ViT-L + SwinUNet", "label": "SatMAE++ encoder · SwinUNet decoder" }
       ],
       "stack": ["Jupyter Notebook", "PyTorch", "SatMAE++", "SwinUNet"],
       "links": { "repo": "https://github.com/ZJoker10/satellite-building-segmentation" },
@@ -504,7 +504,7 @@
     }
   ],
   "featuredLayout": {
-    "order": ["ik-moe", "trajectory-control-ros2", "learned-tracking", "remote-sensing-segmentation", "rehab-exoskeleton", "fleetops"],
+    "order": ["ros2-demo-doctor", "trajectory-control-ros2", "learned-tracking", "remote-sensing-segmentation", "rehab-exoskeleton", "fleetops"],
     "groups": [
       {
         "id": "fleetops",

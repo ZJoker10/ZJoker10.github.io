@@ -34,7 +34,7 @@ Older tailored CVs in `~/CVs_Tailored/` and `Z:\Cv & Linkedin\` disagree with `C
 | Citizenships | Italy, Egypt | `USER` (2026-12-19). Older ESA-tailored CV also said "Italian citizen". |
 | EU work eligibility | “Authorised to work in the EU, no visa sponsorship required” (citizenship appears separately in the subtle line) | `USER` (2026-12-19) |
 | Languages | Arabic native · English C1 · Italian A2 | `CV4` (v4 says A2; older CVs said B2 — superseded) |
-| Summary | Leads with ROS 2 trajectory control (143 tests / 6 suites), 1 kHz rehab exoskeleton control, 0.8841 test IoU WHU, explainable MoE IK matching the single-MLP baseline (1.39 vs 1.40 rad), and the FleetOps Java/FastAPI/Docker+Ansible stack; education and languages follow | `CV4`, `GHREADME` (`trajectory-control-ros2`, `rehab-exoskeleton`, `remote-sensing-segmentation`, `ik_moe`, `fleetops-*`), `https://raw.githubusercontent.com/ZJoker10/ik_moe/main/README.md` fetched 2026-12-19 |
+| Summary | Leads with ROS 2 trajectory control (143 tests / 6 suites), 1 kHz rehab exoskeleton control, 0.8841 test IoU WHU, and the FleetOps Java/FastAPI/Docker+Ansible stack; education and languages follow. Mentions held-out evaluations and negative results without making MoE a headline | `CV4`, `GHREADME` (`trajectory-control-ros2`, `rehab-exoskeleton`, `remote-sensing-segmentation`, `fleetops-*`) |
 | Focus areas | ML for perception, inverse kinematics, motion control, remote sensing | `PROFILE` (`self.focus`) |
 | Availability | "Open to internships and graduate roles…" | `USER` picked email-only contact and portfolio purpose; phrasing is a presentation of `CV4`'s job-seeking context — **edit if inaccurate** |
 | Driving licence (B) | present in `CV4`; intentionally not displayed on the site | `CV4` |
@@ -104,14 +104,14 @@ Zeyad supplies the actual licence — their `content/profile.json` values are bl
 
 | Slug | Repo | Key numbers (verbatim from README) |
 |---|---|---|
-| `ik-moe` | `ik_moe` | RMSE 1.39 rad vs MLP 1.40; 4 experts; utilisation 23/37/23/17%; 3→128→128→6; ST estimator; k-means init; oracle loss |
+| `ik-moe` | `ik_moe` | Honest held-out EE eval on 2000 samples (seed 12345): MoE 0% success ≤10 mm & ≤10° (median 249.6 mm, p95 559.5 mm; orientation median 120.9°, p95 174.9°); MLP 0%; DLS 94.75% (median 0.006 mm; ori p95 4.87°); joint RMSE ranks MoE ahead of DLS; 4 experts; checkpoint hidden_dim 256 (3→256→256→6); ST estimator; k-means init; oracle loss; `results/ee_eval.json` |
 | `ik-arm-ros2` | `ik-arm-inverse-kinematics-ros2-node` | 6-DOF, SVD damped pseudo-inverse (Levenberg–Marquardt), `/compute_ik` action, `/joint_states`, `/ee_pose` |
 | `ik-sim` | `ik_sim` | MuJoCo backend, visualize + physics modes |
 | `trajectory-control-ros2` | `trajectory-control-ros2` | 5 planners, 100 Hz, 143 tests / 6 suites, Google Benchmark, CI |
 | `learned-tracking` | `learned-tracking` | ~7× (6e-4 vs 4.4e-3 rad), 55× with 2 kg payload, ~19× under 10 ms latency, 25× friction |
 | `rehab-exoskeleton` | `rehab-exoskeleton` | 1 kHz loop, E-stop, watchdog, impedance/admittance, 1–2 DOF |
 | `remote-sensing-segmentation` | `remote-sensing-segmentation` | 0.8841 test IoU (0.9385 F1) WHU; 0.7064 water IoU LoveDA; 512 px tiles |
-| `satellite-building-segmentation` | `satellite-building-segmentation` | SatMAE++ ViT-L + SwinUNet, 0.8083 test IoU WHU, SAM pseudo-labels, GNN refinement, 16×16→256×256 |
+| `satellite-building-segmentation` | `satellite-building-segmentation` | SatMAE++ ViT-L + SwinUNet, SAM pseudo-labels, GNN refinement, 16×16→256×256; committed quick-run outputs only: Val IoU 0.5628, Test IoU 0.5603 ± 0.2900, F1 0.4818 ± 0.3388 on 16 test images (3 epochs, 5% data); earlier full-run score withdrawn — no committed artifact |
 | `fleetops-backend` | `fleetops-backend` | Java 21, Spring Boot 3.5, REST/MQTT, SSE, JWT RBAC, PostgreSQL, Prometheus |
 | `fleetops-infra` | `fleetops-infra` | Docker Compose + Ansible, Caddy TLS, Prometheus/Grafana/Loki/Alloy, restic backups + restore drills |
 | `fleetops-inference` | `fleetops-inference` | FastAPI + ONNX Runtime, anomaly detection + RUL, quantisation benchmarks |
@@ -147,7 +147,7 @@ projects. The profile README lists a few of these; they can be added later if ma
 
 ## Site metadata (`featuredLayout`, `behindTheScenes`)
 
-- `featuredLayout` is a presentation decision, not a factual claim: six pinned cards (`ik-moe`, `trajectory-control-ros2`, `learned-tracking`, `remote-sensing-segmentation`, `rehab-exoskeleton`, FleetOps group) and nine projects under “More projects”. Grouping FleetOps follows its three public repositories (`GHREADME`).
+- `featuredLayout` is a presentation decision, not a factual claim: six pinned cards (`ros2-demo-doctor`, `trajectory-control-ros2`, `learned-tracking`, `remote-sensing-segmentation`, `rehab-exoskeleton`, FleetOps group) and nine projects under “More projects”, including `ik-moe`. Grouping FleetOps follows its three public repositories (`GHREADME`).
 - `behindTheScenes` describes the implementation in this repository: Vite/TypeScript/Three.js/Rapier, runtime-generated geometry/audio, self-hosted fonts, quality presets and accessibility fallbacks. It is sourced from `src/`, `package.json` and `ASSETS.md`, not from an external claim.
 
 ## Analytics (`analytics`)
@@ -167,7 +167,8 @@ projects. The profile README lists a few of these; they can be added later if ma
 - **Resolved (2026-12-19, `USER`)** — audio stays fully procedural (no recorded track).
 - **Resolved (2026-12-19, `USER`)** — `/` and `/cv/` remain self-canonical.
 - **TODO(confirm)** — easter-egg copy must be written in Zeyad's own voice before any personalised egg is added; only the benign three-honk response is active.
-- **Resolved (2026-12-20, `USER`)** — hero paragraph replaced with Zeyad's exact text (`profile.summary`): "I build robotics and AI systems and measure them: ROS 2 trajectory control with 143 tests, a 1 kHz control loop for a rehabilitation exoskeleton, building segmentation at 0.8841 test IoU, and explainable mixture-of-experts inverse kinematics that matches its MLP baseline. I also built FleetOps, a robot-fleet stack for telemetry, inference and observability." Every figure is single-sourced from the projects below.
+- **Superseded (2027-01-01)** — the earlier hero text said the MoE IK "matches its MLP baseline"; this was withdrawn after a held-out end-effector evaluation (`ik_moe/results/ee_eval.json`): MoE and MLP both reach 0% of targets within 10 mm / 10°, DLS reaches 94.75%. The `ik-moe` project entry now cites the honest negative result; it is no longer a hero highlight or pinned featured card.
+- **Superseded (2027-01-01)** — the `satellite-building-segmentation` card no longer quotes the earlier full-run WHU score (no committed artifact reproduces it); it now cites the committed 3-epoch quick-run outputs (0.5603 IoU on 16 test images).
 - `personal.availability` is presentation phrasing derived from context — adjust the wording if desired.
 - **Resolved (2026-12-20)** — canonical/site URLs stay on `zjoker10.github.io`: GitHub Pages user-site URLs follow the account name, so `zeyadkandil.github.io` returns 404 until the account is renamed or a custom domain is configured. Metadata, sitemap, robots and tests were reverted to match.
 - **Resolved (2026-12-20)** — the "Read the source on GitHub" links pointed at `github.com/ZJoker10/zeyadkandil.io`, a repository that does not exist; they now point at `github.com/ZJoker10/ZJoker10.github.io`. `npm run check:links` guards this class of bug in CI.

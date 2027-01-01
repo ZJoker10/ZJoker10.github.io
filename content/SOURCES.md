@@ -34,7 +34,7 @@ Older tailored CVs in `~/CVs_Tailored/` and `Z:\Cv & Linkedin\` disagree with `C
 | Citizenships | Italy, Egypt | `USER` (2026-12-19). Older ESA-tailored CV also said "Italian citizen". |
 | EU work eligibility | “Authorised to work in the EU, no visa sponsorship required” (citizenship appears separately in the subtle line) | `USER` (2026-12-19) |
 | Languages | Arabic native · English C1 · Italian A2 | `CV4` (v4 says A2; older CVs said B2 — superseded) |
-| Summary | Leads with ROS 2 trajectory control (143 tests / 6 suites), 1 kHz rehab exoskeleton control, 0.8841 test IoU WHU, explainable MoE IK matching the single-MLP baseline (1.39 vs 1.40 rad), and the FleetOps Java/FastAPI/Docker+Ansible stack; education and languages follow | `CV4`, `GHREADME` (`trajectory-control-ros2`, `rehab-exoskeleton`, `remote-sensing-segmentation`, `ik_moe`, `fleetops-*`), `https://raw.githubusercontent.com/ZJoker10/ik_moe/main/README.md` fetched 2026-12-19 |
+| Summary | Leads with ROS 2 trajectory control (143 tests / 6 suites), 1 kHz rehab exoskeleton control, 0.8841 test IoU WHU, the explainable MoE IK negative result (0% held-out success within 10 mm / 10° vs 94.75% for DLS), and the FleetOps Java/FastAPI/Docker+Ansible stack; education and languages follow | `CV4`, `GHREADME` (`trajectory-control-ros2`, `rehab-exoskeleton`, `remote-sensing-segmentation`, `fleetops-*`), local `ik_moe` README + `results/ee_eval.json` (2027-01-01, branch `eval/honest-end-effector`) |
 | Focus areas | ML for perception, inverse kinematics, motion control, remote sensing | `PROFILE` (`self.focus`) |
 | Availability | "Open to internships and graduate roles…" | `USER` picked email-only contact and portfolio purpose; phrasing is a presentation of `CV4`'s job-seeking context — **edit if inaccurate** |
 | Driving licence (B) | present in `CV4`; intentionally not displayed on the site | `CV4` |
@@ -104,7 +104,7 @@ Zeyad supplies the actual licence — their `content/profile.json` values are bl
 
 | Slug | Repo | Key numbers (verbatim from README) |
 |---|---|---|
-| `ik-moe` | `ik_moe` | RMSE 1.39 rad vs MLP 1.40; 4 experts; utilisation 23/37/23/17%; 3→128→128→6; ST estimator; k-means init; oracle loss |
+| `ik-moe` | `ik_moe` | Honest held-out EE eval on 2000 samples (seed 12345): MoE 0% success ≤10 mm & ≤10° (median 249.6 mm, p95 559.5 mm; orientation median 120.9°, p95 174.9°); MLP 0%; DLS 94.75% (median 0.006 mm; ori p95 4.87°); joint RMSE MoE 1.39 vs DLS 1.74 rad; 4 experts; checkpoint hidden_dim 256 (3→256→256→6); ST estimator; k-means init; oracle loss; `results/ee_eval.json` |
 | `ik-arm-ros2` | `ik-arm-inverse-kinematics-ros2-node` | 6-DOF, SVD damped pseudo-inverse (Levenberg–Marquardt), `/compute_ik` action, `/joint_states`, `/ee_pose` |
 | `ik-sim` | `ik_sim` | MuJoCo backend, visualize + physics modes |
 | `trajectory-control-ros2` | `trajectory-control-ros2` | 5 planners, 100 Hz, 143 tests / 6 suites, Google Benchmark, CI |
@@ -168,6 +168,7 @@ projects. The profile README lists a few of these; they can be added later if ma
 - **Resolved (2026-12-19, `USER`)** — `/` and `/cv/` remain self-canonical.
 - **TODO(confirm)** — easter-egg copy must be written in Zeyad's own voice before any personalised egg is added; only the benign three-honk response is active.
 - **Resolved (2026-12-20, `USER`)** — hero paragraph replaced with Zeyad's exact text (`profile.summary`): "I build robotics and AI systems and measure them: ROS 2 trajectory control with 143 tests, a 1 kHz control loop for a rehabilitation exoskeleton, building segmentation at 0.8841 test IoU, and explainable mixture-of-experts inverse kinematics that matches its MLP baseline. I also built FleetOps, a robot-fleet stack for telemetry, inference and observability." Every figure is single-sourced from the projects below.
+- **Superseded (2027-01-01)** — the `ik_moe` "matches its MLP baseline (1.39 rad)" claim was withdrawn after a held-out end-effector evaluation (`ik_moe/results/ee_eval.json`): MoE and MLP both reach 0% of targets within 10 mm / 10°, DLS reaches 94.75%. `profile.summary`, the `ik-moe` project entry and highlights now cite the honest result.
 - `personal.availability` is presentation phrasing derived from context — adjust the wording if desired.
 - **Resolved (2026-12-20)** — canonical/site URLs stay on `zjoker10.github.io`: GitHub Pages user-site URLs follow the account name, so `zeyadkandil.github.io` returns 404 until the account is renamed or a custom domain is configured. Metadata, sitemap, robots and tests were reverted to match.
 - **Resolved (2026-12-20)** — the "Read the source on GitHub" links pointed at `github.com/ZJoker10/zeyadkandil.io`, a repository that does not exist; they now point at `github.com/ZJoker10/ZJoker10.github.io`. `npm run check:links` guards this class of bug in CI.
